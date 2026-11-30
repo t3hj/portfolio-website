@@ -205,6 +205,12 @@
     button.proj-link { background:transparent; cursor:pointer; }
     .proj-link.is-disabled { color:var(--muted); border-color:var(--border-subtle); cursor:not-allowed; }
     .proj-link.is-disabled:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    .proj-status {
+      font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.1em;
+      text-transform:uppercase; color:var(--cyan);
+      background:var(--cyan-dim); border:1px solid rgba(34,211,238,0.18);
+      padding:3px 8px;
+    }
     .coming-soon-message { position:fixed; right:24px; bottom:24px; z-index:1000; max-width:min(360px,calc(100vw - 48px)); padding:12px 16px; border:1px solid var(--border); background:var(--navy-light); color:var(--white); font-family:'Space Mono',monospace; font-size:0.72rem; line-height:1.5; }
 
     /* ── SOCIAL BAR ── */
@@ -297,7 +303,7 @@
         <p class="proj-type">AI · Civic Tech · Full-Stack</p>
         <h2 class="proj-title">Local Lens</h2>
         <p class="proj-desc">
-          A full-stack civic-reporting platform that lets residents photograph local council issues — potholes, broken lighting, fly-tipping — and have Claude Vision AI automatically pre-fill the structured report. Councils get a dashboard with a priority queue surfacing the most urgent issues, bulk management tools, and a resident account system.
+          A full-stack civic-reporting platform that lets residents photograph local council issues — potholes, broken lighting, fly-tipping — and have Vision AI automatically pre-fill the structured report. Councils get a dashboard with a priority queue surfacing the most urgent issues, bulk management tools, and a resident account system.
         </p>
         <div class="proj-tech">
           <span class="t-tag gold">Claude API</span>
@@ -543,6 +549,46 @@
         <span class="t-tag">Dynamic DOM</span>
       </div>
       <div class="proj-actions"><a class="proj-link" href="https://github.com/t3hj/portfolio-generator" target="_blank" rel="noreferrer"><i class="fab fa-github"></i> View on GitHub</a><button class="proj-link is-disabled" type="button" aria-disabled="true" data-coming-soon>In Progress</button></div>
+    </article>
+
+    <!-- 13 Champions League Analytics -->
+    <article class="proj-card wide" data-categories="python web" style="animation-delay:0.7s">
+      <p class="proj-num">13</p>
+      <p class="proj-type">Python · Football Analytics · Data Platform</p>
+      <h2 class="proj-title">Champions League Analytics</h2>
+      <p class="proj-desc">
+        An evolving football analytics platform that builds data-driven Champions League squads, analyses player attacking output and evaluates upcoming opponents throughout the competition.
+      </p>
+      <div class="proj-tech">
+        <span class="t-tag">Python</span>
+        <span class="t-tag">Data Analysis</span>
+        <span class="t-tag">APIs</span>
+        <span class="t-tag">JavaScript</span>
+        <span class="t-tag">Football Analytics</span>
+      </div>
+      <ul class="proj-highlights">
+        <li>Self-updating dashboard — full data refresh Wed + Sun 07:00 UTC, injuries updated on the other weekdays</li>
+        <li>Squad builder and starting-XI builder with captain picks, driven by expected-points projections</li>
+        <li>Scout covering form, fixture difficulty, injuries, rotation and discipline risk</li>
+        <li>Syncs with a real UEFA Fantasy team and suggests transfers against it</li>
+      </ul>
+      <div class="proj-actions"><a class="proj-link" href="https://t3hj.github.io/Champions-League-Analytics/" target="_blank" rel="noreferrer">Try live demo ↗</a><a class="proj-link" href="https://github.com/t3hj/Champions-League-Analytics" target="_blank" rel="noreferrer"><i class="fab fa-github"></i> View on GitHub</a><span class="proj-status">Live · self-updating</span></div>
+    </article>
+
+    <!-- 14 FPL Scout -->
+    <article class="proj-card wide" data-categories="python web" style="animation-delay:0.75s">
+      <p class="proj-num">14</p>
+      <p class="proj-type">Python · Fantasy Football · Data Platform</p>
+      <h2 class="proj-title">FPL Scout</h2>
+      <p class="proj-desc">
+        A Fantasy Premier League scout built on the official FPL API: a leaderboard ranking players by form, value and fixtures, a transfer planner with Free/−4 cost previews and up to five banked transfers, captain picks, and a starting-XI-and-bench builder across all seven FPL-legal formations. The dashboard refreshes daily.
+      </p>
+      <div class="proj-tech">
+        <span class="t-tag">Python</span>
+        <span class="t-tag">JavaScript</span>
+        <span class="t-tag">FPL API</span>
+      </div>
+      <div class="proj-actions"><a class="proj-link" href="https://t3hj.github.io/FPL-Scout/" target="_blank" rel="noreferrer">Try live demo ↗</a><a class="proj-link" href="https://github.com/t3hj/FPL-Scout" target="_blank" rel="noreferrer"><i class="fab fa-github"></i> View on GitHub</a><span class="proj-status">Live · self-updating</span></div>
     </article>
 
   </div>
