@@ -142,6 +142,11 @@
     .proj-card:hover { background:var(--navy-light); border-color:var(--border); }
     .proj-card:hover::before { transform:scaleX(1); }
 
+    .proj-card-preview { margin:0 0 24px; }
+    .proj-card-preview > a { display:block; aspect-ratio:3 / 2; overflow:hidden; border:1px solid var(--border-subtle); border-radius:8px; background:#0b1220; }
+    .proj-card-preview img { display:block; width:100%; height:100%; object-fit:contain; }
+    .proj-card-preview figcaption { margin-top:8px; font-family:'Space Mono',monospace; font-size:0.68rem; color:var(--muted); }
+
     .proj-card.featured { grid-column: 1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; padding:56px; }
     .proj-card.wide { grid-column: span 6; }
     .proj-card.third { grid-column: span 4; }
@@ -553,6 +558,7 @@
 
     <!-- 13 Champions League Analytics -->
     <article class="proj-card wide" data-categories="python web" style="animation-delay:0.7s">
+      <figure class="project-card-preview"><a href="assets/projects/ucl-analytics-preview.jpg" target="_blank" rel="noreferrer" aria-label="View Champions League Analytics screenshot"><img loading="lazy" decoding="async" src="assets/projects/ucl-analytics-preview.jpg" width="1348" height="926" alt="Champions League Analytics dashboard in a dark broadcast theme, showing the Matchday 6 best XI pitch with Harry Kane as captain, projected points and table leaders"></a><figcaption>Live dashboard · Matchday 6</figcaption></figure>
       <p class="proj-num">13</p>
       <p class="proj-type">Python · Football Analytics · Data Platform</p>
       <h2 class="proj-title">Champions League Analytics</h2>
@@ -577,6 +583,7 @@
 
     <!-- 14 FPL Scout -->
     <article class="proj-card wide" data-categories="python web" style="animation-delay:0.75s">
+      <figure class="project-card-preview"><a href="assets/projects/fpl-scout-preview.jpg" target="_blank" rel="noreferrer" aria-label="View FPL Scout screenshot"><img loading="lazy" decoding="async" src="assets/projects/fpl-scout-preview.jpg" width="1348" height="926" alt="FPL Scout dashboard in purple and green, showing the Gameweek 13 deadline countdown, squad value, bank and free transfers, and the transfer planner"></a><figcaption>Live dashboard · Gameweek 13</figcaption></figure>
       <p class="proj-num">14</p>
       <p class="proj-type">Python · Fantasy Football · Data Platform</p>
       <h2 class="proj-title">FPL Scout</h2>
