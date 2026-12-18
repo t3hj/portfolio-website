@@ -1,6 +1,6 @@
 # Project screenshots
 
-`sillage-current.jpg` is an unaltered viewport capture of the public Sillage Fragrance Explorer at https://t3hj.github.io/Sillage/#explore, captured on 29 October 2026. It shows the current midnight, cobalt and lime interface using public catalogue data, without a personal collection or account data.
+`sillage-current.jpg` is a viewport capture of the Sillage Fragrance Explorer (https://t3hj.github.io/Sillage/#explore) rendered from the current build on 18 December 2026, with the install banner cropped out. It shows the near-black green, gold and cream interface and 2,098 scents, using public catalogue data without a personal collection or account data.
 
 `sillage.png` is the previously supplied image and is retained only as a clearly labelled earlier design in the Sillage card.
 
@@ -13,3 +13,5 @@ ForgeFlow is captured from its local React development build with the API discon
 Hardware, command-line, and staff-only projects without suitable public screenshots remain text-led. The existing Sentinel and Local Lens images supplied by the owner are retained. No screenshots of private student or staff records are published.
 
 Click each new preview to see the original screenshot; card thumbnails preserve the interface, with a closer central view for the compact Age Calculator. All previews are lazy-loaded and include intrinsic dimensions and descriptive alternative text.
+
+`fpl-scout-preview.jpg` and `ucl-analytics-preview.jpg` are dashboard previews from an earlier gameweek/matchday, labelled as previews rather than live captures.
