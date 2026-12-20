@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="styles/home.css?v=porcelain-1">
-  <link rel="stylesheet" href="styles/layout.css?v=project-screenshots-1">
-  <script defer src="scripts/main.js?v=flip-1"></script>
+  <link rel="stylesheet" href="styles/home.css?v=micro-1">
+  <link rel="stylesheet" href="styles/layout.css?v=micro-1">
+  <script defer src="scripts/main.js?v=micro-1"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -33,7 +33,7 @@
     "knowsAbout": ["Software Engineering", "Artificial Intelligence", "Python", "JavaScript", "Robotics"]
   }
   </script>
-  <script defer src="scripts/github-stats.js?v=1"></script>
+  <script defer src="scripts/github-stats.js?v=micro-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#projects">Skip to projects</a>
@@ -120,6 +120,10 @@
       </article>
     </section>
 
+    <section class="section-shell" aria-label="Playable demos and guestbook" data-reveal>
+      <p><strong>Something to play with:</strong> <a href="demos/SnakeGame/">Snake</a> · <a href="demos/RockPaperScissorsGUI/">Rock Paper Scissors</a> · <a href="https://t3hj.github.io/Sillage/">search a fragrance you own in Sillage</a> — then <a href="guestbook.html">leave a doodle in the guestbook</a>.</p>
+    </section>
+
     <section id="projects" class="content-section section-shell" data-reveal>
       <div class="section-heading split">
         <div><span>01 / SELECTED WORK</span><h2>A closer look at the work.</h2></div>
@@ -182,6 +186,24 @@
           </div>
         </div>
         <div id="inProgressTrack" class="project-grid project-grid-secondary carousel-track" tabindex="0" aria-label="Projects in development" aria-describedby="carouselHint">
+        <article class="project-card" data-tags="tools security">
+          <figure class="project-card-preview"><img loading="lazy" decoding="async" src="assets/projects/agent-receipts-demo.gif" width="960" height="540" alt="Agent Receipts demo: a record verifies, then a hand-edited ledger fails verification"><figcaption>Real CLI run · tamper check</figcaption></figure>
+          <div class="project-topline"><span>Developer Tool</span><span>GitHub Marketplace · live</span></div>
+          <h3>Agent Receipts</h3>
+          <p>A tamper-evident proof ledger for agent work: record what happened, verify the chain later, and catch hand-edits. It proves a record was not altered — not that its claims are true.</p>
+          <div class="project-tags"><span>Python</span><span>GitHub Actions</span><span>Free · MIT</span></div>
+          <p class="project-access-note">Try it in under two minutes: <code>- uses: t3hj/agent-receipts@v1</code></p>
+          <div class="project-actions"><a href="https://github.com/marketplace/actions/verify-agent-receipts" target="_blank" rel="noreferrer">Marketplace ↗</a><a href="https://github.com/t3hj/agent-receipts" target="_blank" rel="noreferrer">View on GitHub</a></div>
+        </article>
+        <article class="project-card" data-tags="tools web">
+          <figure class="project-card-preview"><img loading="lazy" decoding="async" src="assets/projects/shopfront-demo.gif" width="960" height="540" alt="Repo Shopfront Linter demo: a bare repository scores 41 out of 100 and a finished one scores 99"><figcaption>Real runs · 41/100 → 99/100</figcaption></figure>
+          <div class="project-topline"><span>Developer Tool</span><span>GitHub Marketplace · live</span></div>
+          <h3>Repo Shopfront Linter</h3>
+          <p>Scores how a repository looks to a first-time visitor — README, licence, topics and social preview — so the first screen stops losing people.</p>
+          <div class="project-tags"><span>Python</span><span>GitHub Actions</span><span>Free · MIT</span></div>
+          <p class="project-access-note">Try it in under two minutes: <code>- uses: t3hj/repo-shopfront-linter@v1</code></p>
+          <div class="project-actions"><a href="https://github.com/marketplace/actions/check-repo-shopfront" target="_blank" rel="noreferrer">Marketplace ↗</a><a href="https://github.com/t3hj/repo-shopfront-linter" target="_blank" rel="noreferrer">View on GitHub</a></div>
+        </article>
         <article class="project-card" data-tags="tools web security"><figure class="project-card-preview"><a href="assets/projects/forgeflow-preview.jpg" target="_blank" rel="noreferrer" aria-label="View ForgeFlow screenshot"><img loading="lazy" decoding="async" src="assets/projects/forgeflow-preview.jpg" width="1348" height="926" alt="ForgeFlow development dashboard showing review controls, API-offline status and unpopulated metrics"></a><figcaption>Local development prototype</figcaption></figure>
           <div class="project-topline"><span>Repository Intelligence</span><span>Working prototype</span></div>
           <h3>ForgeFlow</h3>
@@ -206,22 +228,6 @@
           <p>An evolving football analytics platform that builds data-driven Champions League squads, analyses player attacking output and evaluates upcoming opponents throughout the competition.</p>
           <div class="project-tags"><span>Python</span><span>Data Analysis</span><span>APIs</span><span>JavaScript</span><span>Football Analytics</span></div>
           <div class="project-actions"><a href="https://t3hj.github.io/Champions-League-Analytics/" target="_blank" rel="noreferrer" aria-label="Try live demo — Champions League Analytics">Try live demo ↗</a><a href="https://github.com/t3hj/Champions-League-Analytics" target="_blank" rel="noreferrer">View on GitHub</a><span class="project-status">Live · self-updating</span></div>
-        </article>
-        <article class="project-card" data-tags="tools security">
-          <figure class="project-card-preview"><a href="assets/projects/agent-receipts-demo.gif" target="_blank" rel="noreferrer" aria-label="View Agent Receipts demo"><img loading="lazy" decoding="async" src="assets/projects/agent-receipts-demo.gif" alt="Agent Receipts demo showing a tamper-evident receipt being verified"></a><figcaption>Demo</figcaption></figure>
-          <div class="project-topline"><span>Developer Tool / GitHub Action</span><span>Live · Marketplace</span></div>
-          <h3>Agent Receipts</h3>
-          <p>Tamper-evident receipts for coding-agent work: commits, tests, verified URLs and human approval, hash-chained so later edits are detectable. Runs as a CLI or a GitHub Action.</p>
-          <div class="project-tags"><span>Python</span><span>GitHub Actions</span></div>
-          <div class="project-actions"><a href="https://github.com/marketplace/actions/agent-receipts" target="_blank" rel="noreferrer" aria-label="View Agent Receipts on the GitHub Marketplace">View on Marketplace ↗</a><a href="https://github.com/t3hj/agent-receipts" target="_blank" rel="noreferrer">View on GitHub</a><span class="project-status">Live · Marketplace</span></div>
-        </article>
-        <article class="project-card" data-tags="tools web">
-          <figure class="project-card-preview"><a href="assets/projects/shopfront-demo.gif" target="_blank" rel="noreferrer" aria-label="View Repo Shopfront Linter demo"><img loading="lazy" decoding="async" src="assets/projects/shopfront-demo.gif" alt="Repo Shopfront Linter demo showing a repository shopfront score and fixes"></a><figcaption>Demo</figcaption></figure>
-          <div class="project-topline"><span>Repository Tool / GitHub Action</span><span>Live · Marketplace</span></div>
-          <h3>Repo Shopfront Linter</h3>
-          <p>Scores your repository shopfront out of 100 — README, description, topics, licence, social preview and stale claims — with each finding naming the problem and the fix. Runs as a CLI or a GitHub Action.</p>
-          <div class="project-tags"><span>Python</span><span>GitHub Actions</span></div>
-          <div class="project-actions"><a href="https://github.com/marketplace/actions/check-repo-shopfront" target="_blank" rel="noreferrer" aria-label="View Repo Shopfront Linter on the GitHub Marketplace">View on Marketplace ↗</a><a href="https://github.com/t3hj/repo-shopfront-linter" target="_blank" rel="noreferrer">View on GitHub</a><span class="project-status">Live · Marketplace</span></div>
         </article>
         <article class="project-card" data-tags="data web">
           <figure class="project-card-preview"><a href="assets/projects/fpl-scout-preview.jpg" target="_blank" rel="noreferrer" aria-label="View FPL Scout screenshot"><img loading="lazy" decoding="async" src="assets/projects/fpl-scout-preview.jpg" width="1348" height="926" alt="FPL Scout dashboard in purple and green, showing a deadline countdown, squad value, bank and free transfers, and the transfer planner from an earlier gameweek"></a><figcaption>Dashboard preview</figcaption></figure>
@@ -271,12 +277,6 @@
       </div>
     </section>
 
-    <section class="stats-strip section-shell" aria-label="Playable demos and guestbook" data-reveal>
-      <article class="stat-card"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><strong>Play Snake</strong><span>A quick game in your browser — no download needed.</span><span><a href="demos/SnakeGame/">Play Snake ↗</a></span></article>
-      <article class="stat-card"><i class="fa-solid fa-hand-scissors" aria-hidden="true"></i><strong>Rock Paper Scissors</strong><span>Play a round against the computer in your browser.</span><span><a href="demos/RockPaperScissorsGUI/">Play Rock Paper Scissors ↗</a></span></article>
-      <article class="stat-card"><i class="fa-solid fa-spray-can" aria-hidden="true"></i><strong>Try Sillage</strong><span>Fragrance recommendations based on what you already like.</span><span><a href="https://t3hj.github.io/Sillage/" target="_blank" rel="noreferrer">Open Sillage ↗</a></span></article>
-      <article class="stat-card"><i class="fa-solid fa-pen" aria-hidden="true"></i><strong>Sign the guestbook</strong><span>Leave a message or a doodle — entries are checked before they appear.</span><span><a href="guestbook.html">Sign the guestbook ↗</a></span></article>
-    </section>
     <section id="about" class="content-section section-shell" data-reveal>
       <div class="section-heading">
         <span>02 / THE PERSON</span>
@@ -493,6 +493,7 @@
       <a href="#home">Home</a>
       <a href="#projects">Projects</a>
       <a href="#contact">Contact</a>
+      <a href="guestbook.html">Guestbook</a>
     </div>
   </footer>
 </body>
