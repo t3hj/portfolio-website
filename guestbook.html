@@ -26,7 +26,7 @@
     <p><a class="guestbook-back" href="index.html">← Back to portfolio</a></p>
     <h1>Guestbook</h1>
     <p>Draw something, or just say hello. Nothing is uploaded from this page — download your doodle, then attach it to a guestbook entry on GitHub. Entries are moderated before they appear here, so keep it kind and employer-safe.</p>
-    <canvas id="doodle" class="guestbook-canvas" width="720" height="420" aria-label="Doodle canvas. Draw with mouse, finger or stylus."></canvas>
+    <canvas id="doodle" class="guestbook-canvas" width="720" height="420" tabindex="0" aria-label="Doodle canvas. Draw with mouse, finger or stylus. Keyboard alternative: skip the doodle and write your entry on GitHub instead — the link below takes text only."></canvas>
     <div class="guestbook-actions">
       <button type="button" id="undoDoodle" disabled>Undo</button>
       <button type="button" id="clearDoodle">Clear</button>
@@ -48,7 +48,9 @@
     function snapshot(){ history.push(ctx.getImageData(0, 0, canvas.width, canvas.height)); if (history.length > 20) history.shift(); undoButton.disabled = false; }
     function undo(){ const previous = history.pop(); if (!previous) return; ctx.putImageData(previous, 0, 0); undoButton.disabled = history.length === 0; }
     undoButton.addEventListener('click', undo);
-    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
+    // Undo shortcut only while the canvas itself has focus: hijacking
+    // Ctrl+Z for the whole page breaks undo anywhere else on it.
+    canvas.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
     function pos(e){ const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; }
     canvas.addEventListener('pointerdown', e => { snapshot(); drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
     canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
