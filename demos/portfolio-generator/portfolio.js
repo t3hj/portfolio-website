@@ -1,6 +1,11 @@
 function escapeHTML(value) { return String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character])); }
-function safeURL(value, host) { try { const url = new URL(String(value).trim()); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && hostOk ? escapeHTML(url.href) : ''; } catch { return ''; } }
-function cleanField(id) { return escapeHTML(document.getElementById(id).value.trim()); }
+// Escaping stops markup, not reordering: a bidi override or
+// zero-width mark in a field printed the generated portfolio in an
+// order its author never wrote. The marks go, as in the other demos.
+const INVISIBLE = /[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}]/gu;
+function plainText(value) { return String(value).replace(INVISIBLE, ''); }
+function safeURL(value, host) { try { const raw = String(value).trim(); const url = new URL(raw); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; const decoded = decodeURIComponent(raw); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && hostOk && plainText(decoded) === decoded ? escapeHTML(url.href) : ''; } catch { return ''; } }
+function cleanField(id) { return escapeHTML(plainText(document.getElementById(id).value).trim()); }
 document.getElementById('addExperience').addEventListener('click', function() {
     const experienceList = document.getElementById('experienceList');
     const newExperience = document.createElement('div');
@@ -40,7 +45,7 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
     const certificates = cleanField('certificates');
 
     const entryBox = (values, labels) => {
-        const filled = values.map(value => value.trim());
+        const filled = values.map(value => plainText(value).trim());
         if (!filled.some(Boolean)) return '';
         const [title, ...rest] = filled;
         return `<div class="box">${title ? `<h3>${escapeHTML(title)}</h3>` : ''}${rest.map((value, i) => value ? `<p>${labels[i] ? `<strong>${labels[i]}:</strong> ` : ''}${escapeHTML(value)}</p>` : '').join('')}</div>`;
@@ -101,7 +106,7 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
 
         document.getElementById('portfolioContent').innerHTML = portfolioContent;
         document.getElementById('portfolioDisplay').classList.remove('hidden');
-        document.getElementById('portfolioName').textContent = document.getElementById('name').value.trim(); // Ensure the name is set here
+        document.getElementById('portfolioName').textContent = plainText(document.getElementById('name').value).trim(); // Ensure the name is set here
     };
 
     if (profileImage) {
