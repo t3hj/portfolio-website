@@ -16,21 +16,29 @@
     // Three recent repos beside a total of zero, or the same repo
     // listed twice, is a cache no fetch ever wrote.
     && data.recent.length <= data.repos
-    && new Set(data.recent.map(repo => repo && repo.name)).size === data.recent.length
+    && new Set(data.recent.map(repo => repo && typeof repo.name === 'string'
+      ? repo.name.toLowerCase() : repo && repo.name)).size === data.recent.length
     && data.recent.every(repo => repo && typeof repo.name === 'string'
       // GitHub names may start with a dot (.github is the profile
       // repo); requiring a letter or digit first rejected the whole
       // stats payload whenever it was among the three most recent.
       && /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(repo.name)
       && typeof repo.description === 'string' && repo.description.length <= 500
-      && typeof repo.language === 'string' && repo.language.length <= 100);
+      && typeof repo.language === 'string' && repo.language.length <= 100
+      // Bidi overrides and control characters in a cached
+      // description reorder the rendered text into wording the
+      // repo never wrote; a cache carrying them is not one a
+      // fetch here would write.
+      && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(repo.description + repo.language));
   // Fit text to a UTF-16 length limit without splitting a
   // surrogate pair: slicing 500 code points of emoji produced a
   // 1000-unit string the cache shape then rejected, blanking
   // every statistic over one repo description.
   const fit = (text, limit) => {
     let out = '';
-    for (const ch of text) {
+    // Strip bidi/control characters at the source so the cache
+    // shape above never has to reject a real fetch over them.
+    for (const ch of text.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')) {
       if (out.length + ch.length > limit) break;
       out += ch;
     }
