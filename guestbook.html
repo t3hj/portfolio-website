@@ -42,7 +42,7 @@
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#192a56';
-    let drawing = false, last = null;
+    let drawing = false, last = null, activePointer = null;
     const undoButton = document.getElementById('undoDoodle');
     const history = [];
     function snapshot(){ history.push(ctx.getImageData(0, 0, canvas.width, canvas.height)); if (history.length > 20) history.shift(); undoButton.disabled = false; }
@@ -52,10 +52,14 @@
     // Ctrl+Z for the whole page breaks undo anywhere else on it.
     canvas.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
     function pos(e){ const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; }
-    canvas.addEventListener('pointerdown', e => { snapshot(); drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
-    canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
-    canvas.addEventListener('pointerup', () => { drawing = false; });
-    canvas.addEventListener('pointercancel', () => { drawing = false; });
+    // One pointer draws at a time: a second finger landing mid-stroke
+    // used to move the pen, so the next move drew a line across the
+    // doodle to wherever that finger was.
+    canvas.addEventListener('pointerdown', e => { if (drawing) return; snapshot(); drawing = true; activePointer = e.pointerId; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
+    canvas.addEventListener('pointermove', e => { if (!drawing || e.pointerId !== activePointer) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+    const endStroke = e => { if (e.pointerId === activePointer) { drawing = false; activePointer = null; } };
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
     document.getElementById('clearDoodle').addEventListener('click', () => { snapshot(); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); });
     document.getElementById('downloadDoodle').addEventListener('click', () => { const a = document.createElement('a'); a.download = 'guestbook-doodle.png'; a.href = canvas.toDataURL('image/png'); a.click(); });
   </script>
