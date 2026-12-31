@@ -27,7 +27,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
     const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    // Overscroll past either end is not negative or over-full.
+    const progress = scrollHeight > 0
+      ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
     progressBar.style.width = `${progress}%`;
   };
 

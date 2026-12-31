@@ -109,8 +109,15 @@
         followers: user.followers,
         stars: repos.reduce((sum, repo) => sum + repo.stargazers_count, 0),
         forks: repos.reduce((sum, repo) => sum + repo.forks_count, 0),
-        recent: repos.filter(repo => !repo.fork && !repo.archived)
-          .sort((a, b) => (Date.parse(b.pushed_at) || 0) - (Date.parse(a.pushed_at) || 0))
+        // One repo whose name the cache shape cannot carry must
+        // not blank every statistic, the same reason descriptions
+        // are trimmed below instead of failing validation.
+        recent: repos.filter(repo => !repo.fork && !repo.archived
+            && typeof repo.name === 'string'
+            && /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(repo.name))
+          // A push dated in the future is not the latest push.
+          .sort((a, b) => Math.min(Date.parse(b.pushed_at) || 0, Date.now())
+            - Math.min(Date.parse(a.pushed_at) || 0, Date.now()))
           .slice(0, 3).map(repo => ({
             // Trim to the cached shape instead of letting one long
             // description fail validation for every statistic.
