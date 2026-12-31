@@ -41,8 +41,8 @@ opening HTML with a `file:` URL.
 | `styles/home.css`, `styles/layout.css` | Main page styling and responsive layouts |
 | `scripts/main.js` | Project filters, carousel, disclosure controls and interactions |
 | `scripts/github-stats.js` | Public GitHub statistics with a fallback state |
-| `about.html`, `skills.html`, `contact.html` | Additional pages retained for direct links |
-| `projects.html` | Compatibility redirect to the main projects section |
+| `about.html`, `projects.html`, `skills.html`, `contact.html` | Plain redirect stubs to the matching homepage sections; they hold no content of their own |
+| `guestbook.html` | Doodle guestbook; entries are submitted through GitHub and moderated |
 | `assets/projects/` | Project captures, provenance notes and screenshot manifest |
 | `demos/` | Browser demos; see the attribution and adaptation notes there |
 | `Tehj_Patel_CV.pdf` | Public CV download |
@@ -59,8 +59,7 @@ opening HTML with a `file:` URL.
    collection backups must never appear in screenshots.
 7. Update the screenshot manifest when replacing a capture, preserving attribution.
 
-The homepage uses email and social links; the separate contact page has a form.
-Do not submit test messages to the live form when checking layout.
+Contact is email and social links on the homepage; there is no contact form.
 Public GitHub stats and externally hosted fonts/icons require network access.
 
 ## Deployment
