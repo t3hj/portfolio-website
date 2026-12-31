@@ -13,6 +13,10 @@
     && data.savedAt <= Date.now()
     && ['repos', 'stars', 'forks', 'followers'].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0)
     && Array.isArray(data.recent) && data.recent.length <= 3
+    // Three recent repos beside a total of zero, or the same repo
+    // listed twice, is a cache no fetch ever wrote.
+    && data.recent.length <= data.repos
+    && new Set(data.recent.map(repo => repo && repo.name)).size === data.recent.length
     && data.recent.every(repo => repo && typeof repo.name === 'string'
       // GitHub names may start with a dot (.github is the profile
       // repo); requiring a letter or digit first rejected the whole
@@ -111,8 +115,10 @@
             // Trim to the cached shape instead of letting one long
             // description fail validation for every statistic.
             name: repo.name,
-            description: typeof repo.description === 'string' ? repo.description.slice(0, 500) : '',
-            language: typeof repo.language === 'string' ? repo.language.slice(0, 100) : ''
+            // Code points, not UTF-16 units: slicing at 500 could
+            // split an emoji in half and cache a lone surrogate.
+            description: typeof repo.description === 'string' ? [...repo.description].slice(0, 500).join('') : '',
+            language: typeof repo.language === 'string' ? [...repo.language].slice(0, 100).join('') : ''
           }))
       };
       if (!valid(data)) throw new Error('Invalid statistics');
