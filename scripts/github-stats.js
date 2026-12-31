@@ -50,7 +50,7 @@
       recent.appendChild(item);
     }
     status.textContent = (saved ? 'Showing saved data from ' : 'Updated ') + timeLabel(data.savedAt)
-      + (saved ? '. Live refresh is unavailable.' : ' · Refreshes every 15 minutes on your next visit.');
+      + (saved ? '. It refreshes on a later visit once it is 15 minutes old.' : ' · Saved for 15 minutes.');
     section.setAttribute('aria-busy', 'false');
   };
   const request = async (url, signal) => {
@@ -67,7 +67,8 @@
     try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
     if (!valid(cached)) cached = null;
     if (cached && Date.now() - cached.savedAt >= 0 && Date.now() - cached.savedAt < ttl) {
-      render(cached);
+      // Saved minutes ago is not a fresh update: label it as saved.
+      render(cached, true);
       return;
     }
     section.setAttribute('aria-busy', 'true');
@@ -79,7 +80,7 @@
         request('https://api.github.com/users/t3hj', controller.signal),
         request('https://api.github.com/users/t3hj/repos?per_page=100&type=owner&sort=pushed&page=1', controller.signal)
       ]);
-      if (!Number.isSafeInteger(user.public_repos) || !Number.isSafeInteger(user.followers) || !Array.isArray(firstPage)) {
+      if (!Number.isSafeInteger(user.public_repos) || user.public_repos < 0 || !Number.isSafeInteger(user.followers) || user.followers < 0 || !Array.isArray(firstPage)) {
         throw new Error('Invalid GitHub response');
       }
       let repos = [...firstPage];
