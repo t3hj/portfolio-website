@@ -24,6 +24,18 @@
       && /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(repo.name)
       && typeof repo.description === 'string' && repo.description.length <= 500
       && typeof repo.language === 'string' && repo.language.length <= 100);
+  // Fit text to a UTF-16 length limit without splitting a
+  // surrogate pair: slicing 500 code points of emoji produced a
+  // 1000-unit string the cache shape then rejected, blanking
+  // every statistic over one repo description.
+  const fit = (text, limit) => {
+    let out = '';
+    for (const ch of text) {
+      if (out.length + ch.length > limit) break;
+      out += ch;
+    }
+    return out;
+  };
   const timeLabel = (value) => new Date(value).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
   const render = (data, saved = false) => {
     for (const key of ['repos', 'stars', 'forks', 'followers']) {
@@ -100,7 +112,8 @@
       }
       repos = [...new Map(repos.map(repo => [repo.id, repo])).values()];
       if (repos.length !== user.public_repos || repos.some(repo =>
-        !Number.isSafeInteger(repo.stargazers_count) || !Number.isSafeInteger(repo.forks_count))) {
+        !Number.isSafeInteger(repo.stargazers_count) || repo.stargazers_count < 0
+        || !Number.isSafeInteger(repo.forks_count) || repo.forks_count < 0)) {
         throw new Error('Incomplete repository totals');
       }
       const data = {
@@ -122,10 +135,8 @@
             // Trim to the cached shape instead of letting one long
             // description fail validation for every statistic.
             name: repo.name,
-            // Code points, not UTF-16 units: slicing at 500 could
-            // split an emoji in half and cache a lone surrogate.
-            description: typeof repo.description === 'string' ? [...repo.description].slice(0, 500).join('') : '',
-            language: typeof repo.language === 'string' ? [...repo.language].slice(0, 100).join('') : ''
+            description: typeof repo.description === 'string' ? fit(repo.description, 500) : '',
+            language: typeof repo.language === 'string' ? fit(repo.language, 100) : ''
           }))
       };
       if (!valid(data)) throw new Error('Invalid statistics');
