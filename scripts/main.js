@@ -7,9 +7,9 @@ window.addEventListener('DOMContentLoaded', () => {
       const status = document.querySelector('.copy-status');
       try {
         await navigator.clipboard.writeText('tehjpatel@gmail.com');
-        status.textContent = 'Email address copied.';
+        if (status) status.textContent = 'Email address copied.';
       } catch {
-        status.textContent = 'Please select the email address above to copy it.';
+        if (status) status.textContent = 'Please select the email address above to copy it.';
       }
     });
   }
@@ -47,7 +47,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const setOtherOpen = (open) => {
       otherToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      otherProjects.classList.toggle('is-open', open);
+      otherProjects?.classList.toggle('is-open', open);
       otherPanel.inert = !open;
     };
 
@@ -164,11 +164,15 @@ window.addEventListener('DOMContentLoaded', () => {
         if (otherToggle && otherPanel) {
           if (filter !== 'all' && matchesHiddenPanel) {
             otherToggle.setAttribute('aria-expanded', 'true');
-            otherProjects.classList.add('is-open');
+            otherProjects?.classList.add('is-open');
             otherPanel.inert = false;
-          } else if (filter === 'all') {
+          } else {
+            // 'all', or a filter with no matches in the panel:
+            // close it. Leaving it expanded and non-inert while
+            // the wrapper is hidden kept aria-expanded="true"
+            // on a panel nobody could see.
             otherToggle.setAttribute('aria-expanded', 'false');
-            otherProjects.classList.remove('is-open');
+            otherProjects?.classList.remove('is-open');
             otherPanel.inert = true;
           }
         }
