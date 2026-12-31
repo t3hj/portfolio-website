@@ -65,13 +65,14 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
             <div class="box personal-info">
                 <div>
                     <h3 style="background-color: #007bff; color: #fff; padding: 5px;">Personal Information</h3>
+                    ${role ? `<p><strong>Role:</strong> ${role}</p>` : ''}
                     <p><strong>Phone:</strong> ${phone}</p>
                     <p><strong>Email:</strong> ${email}</p>
                     <p><strong>Address:</strong> ${address}</p>
-                    <div class="social-media-box">
+                    <div class="social-media-box" ${linkedin || github ? '' : 'hidden'}>
                         <h3>Social Media</h3>
-                        <p><strong>LinkedIn:</strong> <a href="${linkedin}" target="_blank" rel="noreferrer">${linkedin}</a></p>
-                        <p><strong>GitHub:</strong> <a href="${github}" target="_blank" rel="noreferrer">${github}</a></p>
+                        ${linkedin ? `<p><strong>LinkedIn:</strong> <a href="${linkedin}" target="_blank" rel="noreferrer">${linkedin}</a></p>` : ''}
+                        ${github ? `<p><strong>GitHub:</strong> <a href="${github}" target="_blank" rel="noreferrer">${github}</a></p>` : ''}
                     </div>
                 </div>
                 <img id="portfolioImage" src="${e.target.result}" alt="Profile Image" style="max-width: 150px; ${profileImage ? '' : 'display:none;'}">
