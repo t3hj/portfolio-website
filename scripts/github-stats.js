@@ -14,7 +14,10 @@
     && ['repos', 'stars', 'forks', 'followers'].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0)
     && Array.isArray(data.recent) && data.recent.length <= 3
     && data.recent.every(repo => repo && typeof repo.name === 'string'
-      && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(repo.name)
+      // GitHub names may start with a dot (.github is the profile
+      // repo); requiring a letter or digit first rejected the whole
+      // stats payload whenever it was among the three most recent.
+      && /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(repo.name)
       && typeof repo.description === 'string' && repo.description.length <= 500
       && typeof repo.language === 'string' && repo.language.length <= 100);
   const timeLabel = (value) => new Date(value).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
@@ -105,7 +108,11 @@
         recent: repos.filter(repo => !repo.fork && !repo.archived)
           .sort((a, b) => (Date.parse(b.pushed_at) || 0) - (Date.parse(a.pushed_at) || 0))
           .slice(0, 3).map(repo => ({
-            name: repo.name, description: repo.description || '', language: repo.language || ''
+            // Trim to the cached shape instead of letting one long
+            // description fail validation for every statistic.
+            name: repo.name,
+            description: typeof repo.description === 'string' ? repo.description.slice(0, 500) : '',
+            language: typeof repo.language === 'string' ? repo.language.slice(0, 100) : ''
           }))
       };
       if (!valid(data)) throw new Error('Invalid statistics');
