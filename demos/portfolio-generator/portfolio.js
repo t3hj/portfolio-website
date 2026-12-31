@@ -1,5 +1,6 @@
 function escapeHTML(value) { return String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character])); }
-function safeURL(value) { try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? escapeHTML(url.href) : ''; } catch { return ''; } }
+function safeURL(value, host) { try { const url = new URL(String(value).trim()); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && hostOk ? escapeHTML(url.href) : ''; } catch { return ''; } }
+function cleanField(id) { return escapeHTML(document.getElementById(id).value.trim()); }
 document.getElementById('addExperience').addEventListener('click', function() {
     const experienceList = document.getElementById('experienceList');
     const newExperience = document.createElement('div');
@@ -26,34 +27,31 @@ document.getElementById('addEducation').addEventListener('click', function() {
 document.getElementById('generatePortfolio').addEventListener('click', function() {
     const profileImageInput = document.getElementById('profileImage');
     const profileImage = profileImageInput.files[0];
-    const name = escapeHTML(document.getElementById('name').value);
-    const role = escapeHTML(document.getElementById('role').value);
-    const phone = escapeHTML(document.getElementById('phone').value);
-    const email = escapeHTML(document.getElementById('email').value);
-    const address = escapeHTML(document.getElementById('address').value);
-    const linkedin = safeURL(document.getElementById('linkedin').value);
-    const github = safeURL(document.getElementById('github').value);
-    const languages = escapeHTML(document.getElementById('languages').value);
-    const hobbies = escapeHTML(document.getElementById('hobbies').value);
-    const summary = escapeHTML(document.getElementById('summary').value);
-    const certificates = escapeHTML(document.getElementById('certificates').value);
+    const name = cleanField('name');
+    const role = cleanField('role');
+    const phone = cleanField('phone');
+    const email = cleanField('email');
+    const address = cleanField('address');
+    const linkedin = safeURL(document.getElementById('linkedin').value, 'linkedin.com');
+    const github = safeURL(document.getElementById('github').value, 'github.com');
+    const languages = cleanField('languages');
+    const hobbies = cleanField('hobbies');
+    const summary = cleanField('summary');
+    const certificates = cleanField('certificates');
 
-    const experienceList = Array.from(document.getElementById('experienceList').children).map(exp => `
-        <div class="box">
-            <h3>${escapeHTML(exp.children[0].value)}</h3>
-            <p><strong>Company:</strong> ${escapeHTML(exp.children[1].value)}</p>
-            <p><strong>Duration:</strong> ${escapeHTML(exp.children[2].value)}</p>
-            <p>${escapeHTML(exp.children[3].value)}</p>
-        </div>
-    `).join('');
+    const entryBox = (values, labels) => {
+        const filled = values.map(value => value.trim());
+        if (!filled.some(Boolean)) return '';
+        const [title, ...rest] = filled;
+        return `<div class="box">${title ? `<h3>${escapeHTML(title)}</h3>` : ''}${rest.map((value, i) => value ? `<p>${labels[i] ? `<strong>${labels[i]}:</strong> ` : ''}${escapeHTML(value)}</p>` : '').join('')}</div>`;
+    };
+    const experienceList = Array.from(document.getElementById('experienceList').children)
+        .map(exp => entryBox(Array.from(exp.children).map(child => child.value), ['Company', 'Duration', '']))
+        .join('');
 
-    const educationList = Array.from(document.getElementById('educationList').children).map(edu => `
-        <div class="box">
-            <h3>${escapeHTML(edu.children[0].value)}</h3>
-            <p><strong>Institution:</strong> ${escapeHTML(edu.children[1].value)}</p>
-            <p><strong>Year:</strong> ${escapeHTML(edu.children[2].value)}</p>
-        </div>
-    `).join('');
+    const educationList = Array.from(document.getElementById('educationList').children)
+        .map(edu => entryBox(Array.from(edu.children).map(child => child.value), ['Institution', 'Year']))
+        .join('');
 
     if (profileImage && (!profileImage.type.startsWith('image/') || profileImage.size > 5 * 1024 * 1024)) {
         alert('Choose an image smaller than 5 MB.');
@@ -82,14 +80,14 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
                 <h3>Profile Summary</h3>
                 <p>${summary}</p>
             </div>` : ''}
-            <div class="box">
+            ${experienceList ? `<div class="box">
                 <h3>Professional Experience</h3>
                 ${experienceList}
-            </div>
-            <div class="box">
+            </div>` : ''}
+            ${educationList ? `<div class="box">
                 <h3>Education</h3>
                 ${educationList}
-            </div>
+            </div>` : ''}
             ${(languages || hobbies) ? `<div class="box">
                 <h3>Skills & Interests</h3>
                 ${languages ? `<p><strong>Languages:</strong> ${languages}</p>` : ''}
@@ -103,7 +101,7 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
 
         document.getElementById('portfolioContent').innerHTML = portfolioContent;
         document.getElementById('portfolioDisplay').classList.remove('hidden');
-        document.getElementById('portfolioName').textContent = document.getElementById('name').value; // Ensure the name is set here
+        document.getElementById('portfolioName').textContent = document.getElementById('name').value.trim(); // Ensure the name is set here
     };
 
     if (profileImage) {
