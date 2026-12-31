@@ -6,10 +6,17 @@
   const recent = section.querySelector('[data-github-recent]');
   const cacheKey = 'portfolio:github:t3hj:v1';
   const ttl = 15 * 60 * 1000;
+  // Cached data is untrusted input on the next visit: a future
+  // savedAt would render as fresh forever, and a repo name like
+  // ".." would turn the recent list into a link off the profile.
   const valid = (data) => data && Number.isFinite(data.savedAt) && data.savedAt > 0
+    && data.savedAt <= Date.now()
     && ['repos', 'stars', 'forks', 'followers'].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0)
-    && Array.isArray(data.recent) && data.recent.every(repo => repo && typeof repo.name === 'string'
-      && typeof repo.description === 'string' && typeof repo.language === 'string');
+    && Array.isArray(data.recent) && data.recent.length <= 3
+    && data.recent.every(repo => repo && typeof repo.name === 'string'
+      && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(repo.name)
+      && typeof repo.description === 'string' && repo.description.length <= 500
+      && typeof repo.language === 'string' && repo.language.length <= 100);
   const timeLabel = (value) => new Date(value).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
   const render = (data, saved = false) => {
     for (const key of ['repos', 'stars', 'forks', 'followers']) {
