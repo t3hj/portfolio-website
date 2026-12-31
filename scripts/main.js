@@ -186,6 +186,9 @@ window.addEventListener('DOMContentLoaded', () => {
 /* Enhance readable native case studies into explicit, keyboard-operated card flips. */
 document.querySelectorAll('.project-case').forEach((details, index) => {
   const card = details.closest('.project-card');
+  // A card without its heading or case-study body keeps the readable
+  // native details instead of breaking every flip on the page.
+  if (!card || !card.querySelector('h3') || !details.querySelector('.project-case-content')) return;
   const title = card.querySelector('h3').textContent;
   const front = document.createElement('div');
   front.className = 'project-flip-front';
