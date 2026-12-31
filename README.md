@@ -12,7 +12,7 @@ current limitations, professional experience and a downloadable CV.
   Python, Supabase and optional vision analysis.
 - **RoboThink Register:** operational staff software with React, TypeScript,
   Supabase and tested attendance/progression rules.
-- **Sillage:** a free fragrance tracker and journal — 2,098 scents, 135 bottle photos, 206 brands
+- **Sillage:** a free fragrance tracker and journal — 2,098 scents, 134 bottle photos, 206 brands
   and 579 guides, with offline support. Version 1.0.0 is live.
 - **ForgeFlow:** repository-analysis prototype; incomplete pipeline connections
   are explicitly labelled.
