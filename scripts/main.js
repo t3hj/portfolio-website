@@ -34,59 +34,6 @@ window.addEventListener('DOMContentLoaded', () => {
   updateProgress();
   window.addEventListener('scroll', updateProgress, { passive: true });
 
-  const counters = document.querySelectorAll('[data-count]');
-  if (counters.length > 0) {
-    const animateCount = (element) => {
-      const target = Number(element.getAttribute('data-count')) || 0;
-      const duration = 1200;
-      const startTime = performance.now();
-
-      const step = (timestamp) => {
-        const elapsed = timestamp - startTime;
-        const ratio = Math.min(elapsed / duration, 1);
-        const value = Math.floor(target * ratio);
-        element.textContent = value.toString();
-
-        if (ratio < 1) {
-          requestAnimationFrame(step);
-        } else {
-          element.textContent = target.toString();
-        }
-      };
-
-      requestAnimationFrame(step);
-    };
-
-    const counterObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          animateCount(entry.target);
-          counterObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.6 });
-
-    counters.forEach((counter) => counterObserver.observe(counter));
-  }
-
-  const graph = document.querySelector('[data-contrib-graph]');
-  if (graph) {
-    const levels = [0, 1, 1, 2, 0, 1, 2, 3, 1, 2, 0, 1, 4];
-
-    for (let week = 0; week < 13; week += 1) {
-      for (let day = 0; day < 7; day += 1) {
-        const cell = document.createElement('span');
-        cell.className = 'contrib-cell';
-        const level = levels[(week + day) % levels.length];
-        if (level > 0) {
-          cell.classList.add(`level-${level}`);
-        }
-        cell.title = `Week ${week + 1}, Day ${day + 1}`;
-        graph.appendChild(cell);
-      }
-    }
-  }
-
   const otherProjects = document.querySelector('[data-other-projects]');
   const otherToggle = document.querySelector('.other-projects-toggle');
   const otherPanel = document.getElementById('otherProjectsPanel');
@@ -229,25 +176,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const comingSoonControls = document.querySelectorAll('[data-coming-soon]');
-  if (comingSoonControls.length > 0) {
-    const message = document.createElement('div');
-    message.className = 'coming-soon-message';
-    message.setAttribute('role', 'status');
-    message.setAttribute('aria-live', 'polite');
-    message.hidden = true;
-    document.body.appendChild(message);
-
-    let dismissTimer;
-    const showComingSoonMessage = () => {
-      message.textContent = 'Live demo/video coming soon. This project is currently in progress.';
-      message.hidden = false;
-      window.clearTimeout(dismissTimer);
-      dismissTimer = window.setTimeout(() => { message.hidden = true; }, 4500);
-    };
-
-    comingSoonControls.forEach((control) => control.addEventListener('click', showComingSoonMessage));
-  }
 });
 
 
