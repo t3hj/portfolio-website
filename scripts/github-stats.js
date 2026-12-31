@@ -22,7 +22,7 @@
       // GitHub names may start with a dot (.github is the profile
       // repo); requiring a letter or digit first rejected the whole
       // stats payload whenever it was among the three most recent.
-      && /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(repo.name)
+      && /^(?!\.+$)[A-Za-z0-9._-]{1,100}$/.test(repo.name)
       && typeof repo.description === 'string' && repo.description.length <= 500
       && typeof repo.language === 'string' && repo.language.length <= 100
       // Bidi overrides, invisible marks (zero-width, LRM/RLM,
@@ -31,7 +31,7 @@
       // description reorder the rendered text into wording the
       // repo never wrote; a cache carrying them is not one a
       // fetch here would write.
-      && !/[\u0000-\u001f\u007f\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(repo.description + repo.language));
+      && !/[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}]/u.test(repo.description + repo.language));
   // Fit text to a UTF-16 length limit without splitting a
   // surrogate pair: slicing 500 code points of emoji produced a
   // 1000-unit string the cache shape then rejected, blanking
@@ -40,7 +40,7 @@
     let out = '';
     // Strip bidi/control characters at the source so the cache
     // shape above never has to reject a real fetch over them.
-    for (const ch of text.replace(/[\u0000-\u001f\u007f\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, ' ')) {
+    for (const ch of text.replace(/[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}]/gu, ' ')) {
       if (out.length + ch.length > limit) break;
       out += ch;
     }
@@ -137,7 +137,7 @@
         // are trimmed below instead of failing validation.
         recent: repos.filter(repo => !repo.fork && !repo.archived
             && typeof repo.name === 'string'
-            && /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(repo.name))
+            && /^(?!\.+$)[A-Za-z0-9._-]{1,100}$/.test(repo.name))
           // A push dated in the future is not the latest push.
           .sort((a, b) => Math.min(Date.parse(b.pushed_at) || 0, Date.now())
             - Math.min(Date.parse(a.pushed_at) || 0, Date.now()))
