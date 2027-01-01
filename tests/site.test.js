@@ -22,7 +22,7 @@ test('headline claims stay the checked ones', () => {
   // 587 is the page count, not the guide count: the guides
   // themselves number fewer, and the copy must not promote
   // pages into guides.
-  assert.match(html, /2,097 scents, 587 guide pages and 134 verified bottle photos \(31 Dec 2026\)/);
+  assert.match(html, /2,097 scents, 558 guides on 587 pages and 134 verified bottle photos \(31 Dec 2026\)/);
   assert.doesNotMatch(html, /587 guides/);
   assert.match(html, /Staff-only — no public link/);
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
@@ -919,4 +919,12 @@ test('a lock pin or order reference segment stays out of the generated portfolio
   assert.equal(safeURL('https://github.com/t3hj/games', 'github.com'),
     'https://github.com/t3hj/games');
   assert.match(page, /portfolio\.js\?v=20/);
+});
+
+test('the Sillage capture does not outclaim the dated copy', () => {
+  // The 18 Dec capture shows 2,098 in its pixels beside copy
+  // dated 31 Dec saying 2,097: captioned only with the capture
+  // date, the screenshot silently disagreed with the paragraph
+  // above it. Until it is retaken, the caption says so.
+  assert.match(html, /Fragrance Explorer · captured 18 Dec 2026 · catalogue count in the capture predates the dated copy above/);
 });
