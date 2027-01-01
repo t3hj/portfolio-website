@@ -277,3 +277,15 @@ test('snake does not hijack browser shortcuts', () => {
   assert.match(snake, /event\.ctrlKey\|\|event\.metaKey\|\|event\.altKey/);
   assert.match(page, /app\.js\?v=6/);
 });
+
+test('a conversion too small to represent is not printed as zero', () => {
+  const unit = fs.readFileSync(path.join(root, 'demos/unit-converter/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/unit-converter/index.html'), 'utf8');
+  // Tiny results kept their significant digits, but a result
+  // below the smallest representable number underflowed to
+  // exactly 0 and printed as an equality with nothing:
+  // 5e-324 metres "equals" 0 kilometres.
+  assert.match(unit, /converted===0&&Number\(value\)!==0&&byId\('category'\)\.value!=='Temperature'/);
+  assert.match(unit, /Result is too small/);
+  assert.match(page, /app\.js\?v=6/);
+});
