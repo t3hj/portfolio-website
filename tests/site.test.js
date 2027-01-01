@@ -232,7 +232,7 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(currency, /busyFocus/);
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
-  assert.match(currencyPage, /app\.js\?v=9/);
+  assert.match(currencyPage, /app\.js\?v=10/);
 });
 
 test('stars and forks do not borrow upstream numbers', () => {
@@ -297,7 +297,7 @@ test('a minus-zero amount is not negative money', () => {
   // currency formatting printed it as -£0.00: a debt of nothing,
   // and the same-currency line spelled it "-0 GBP = -0 GBP".
   assert.match(currency, /amount===0\?0:amount/);
-  assert.match(page, /app\.js\?v=9/);
+  assert.match(page, /app\.js\?v=10/);
 });
 
 test('holding P does not flicker snake pause on and off', () => {
@@ -328,4 +328,16 @@ test('losing pointer capture ends the guestbook stroke', () => {
   // stayed true, so the next finger or click was refused as
   // a second pointer and the canvas never drew again.
   assert.match(guestbook, /addEventListener\('lostpointercapture', endStroke\)/);
+});
+
+test('a same-currency conversion is formatted like any other', () => {
+  const currency = fs.readFileSync(path.join(root, 'demos/currency-converter/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/currency-converter/index.html'), 'utf8');
+  // Every fetched conversion printed through the currency
+  // formatter, but the same-currency shortcut printed the raw
+  // number: "1000000 GBP = 1000000 GBP" beside a page that
+  // elsewhere says £1,000,000.00.
+  assert.doesNotMatch(currency, /amount\+' '\+from\+' = '\+amount/);
+  assert.match(currency, /same currency; no exchange needed/);
+  assert.match(page, /app\.js\?v=10/);
 });
