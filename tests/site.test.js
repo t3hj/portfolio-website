@@ -211,7 +211,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
   assert.match(generatorPage, /portfolio\.js\?v=12/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
-  assert.match(weatherPage, /app\.js\?v=14/);
+  assert.match(weatherPage, /app\.js\?v=15/);
 });
 
 test('a busy search does not disable the button under focus', () => {
@@ -228,7 +228,7 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(weather, /busyFocus/);
   assert.match(weather, /\$\('status'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(weatherPage, /id="status"[^>]*tabindex="-1"/);
-  assert.match(weatherPage, /app\.js\?v=14/);
+  assert.match(weatherPage, /app\.js\?v=15/);
   assert.match(currency, /busyFocus/);
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
@@ -350,7 +350,7 @@ test('a blank city is asked for, not searched for', () => {
   // matching locations" — a search result for a place nobody
   // named, instead of asking for the city.
   assert.match(weather, /Enter a city or town first/);
-  assert.match(page, /app\.js\?v=14/);
+  assert.match(page, /app\.js\?v=15/);
 });
 
 test('a minus-zero measurement is not negative either', () => {
@@ -474,4 +474,18 @@ test('an age result is announced once, not counted aloud', () => {
   assert.match(age, /age-status/);
   assert.match(age, /Age: /);
   assert.match(page, /script\.js\?v=8/);
+});
+
+test('matching places with the same name can be told apart', () => {
+  const weather = fs.readFileSync(path.join(root, 'demos/weather-app/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
+  // Two matching places with the same name, region and
+  // country printed as identical options: choosing between
+  // them was a coin flip, and the forecast that followed
+  // could be for the other one. A duplicated label carries
+  // its coordinates; a unique one stays plain.
+  assert.match(weather, /labels\.filter\(other=>other===label\)\.length>1/);
+  assert.match(weather, /latitude\.toFixed\(2\)/);
+  assert.match(weather, /longitude\.toFixed\(2\)/);
+  assert.match(page, /app\.js\?v=15/);
 });
