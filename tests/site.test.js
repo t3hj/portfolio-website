@@ -180,7 +180,7 @@ test('game over does not disable Pause under focus', () => {
   // instead of landing on Start / restart.
   assert.match(snake, /document\.activeElement===byId\('pause'\)/);
   assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=5/);
+  assert.match(page, /app\.js\?v=6/);
 });
 
 test('a mistyped address lands on a page with a way back', () => {
@@ -266,4 +266,14 @@ test('added experience and education fields carry real labels', () => {
     assert.match(generator, new RegExp(`aria-label="${label}"`), label);
   }
   assert.match(page, /portfolio\.js\?v=10/);
+});
+
+test('snake does not hijack browser shortcuts', () => {
+  const snake = fs.readFileSync(path.join(root, 'demos/SnakeGame/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/SnakeGame/index.html'), 'utf8');
+  // The document key handler never looked at modifiers, so
+  // Ctrl+P paused the game and swallowed the print shortcut,
+  // and Alt+Arrow steered instead of navigating.
+  assert.match(snake, /event\.ctrlKey\|\|event\.metaKey\|\|event\.altKey/);
+  assert.match(page, /app\.js\?v=6/);
 });
