@@ -232,7 +232,7 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(currency, /busyFocus/);
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
-  assert.match(currencyPage, /app\.js\?v=8/);
+  assert.match(currencyPage, /app\.js\?v=9/);
 });
 
 test('stars and forks do not borrow upstream numbers', () => {
@@ -288,4 +288,14 @@ test('a conversion too small to represent is not printed as zero', () => {
   assert.match(unit, /converted===0&&Number\(value\)!==0&&byId\('category'\)\.value!=='Temperature'/);
   assert.match(unit, /Result is too small/);
   assert.match(page, /app\.js\?v=6/);
+});
+
+test('a minus-zero amount is not negative money', () => {
+  const currency = fs.readFileSync(path.join(root, 'demos/currency-converter/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/currency-converter/index.html'), 'utf8');
+  // "-0" is not below zero, so it passed the amount check, and
+  // currency formatting printed it as -£0.00: a debt of nothing,
+  // and the same-currency line spelled it "-0 GBP = -0 GBP".
+  assert.match(currency, /amount===0\?0:amount/);
+  assert.match(page, /app\.js\?v=9/);
 });
