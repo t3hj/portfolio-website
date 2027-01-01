@@ -317,7 +317,7 @@ test('a three-digit year is not a four-digit year', () => {
   // and "100" — three digits, the same ambiguity a digit
   // longer — were accepted and aged a thousand years.
   assert.match(age, /year < 1000/);
-  assert.match(page, /script\.js\?v=7/);
+  assert.match(page, /script\.js\?v=8/);
 });
 
 test('losing pointer capture ends the guestbook stroke', () => {
@@ -459,5 +459,19 @@ test('an age error is announced where it belongs', () => {
   }
   assert.match(age, /aria-invalid/);
   assert.match(age, /focusFirstError/);
-  assert.match(page, /script\.js\?v=7/);
+  assert.match(page, /script\.js\?v=8/);
+});
+
+test('an age result is announced once, not counted aloud', () => {
+  const age = fs.readFileSync(path.join(root, 'demos/age-calculator-app-main/script.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/age-calculator-app-main/index.html'), 'utf8');
+  // The animated numbers sat inside a polite live region, so
+  // a screen reader was read the count-up frames — or missed
+  // the final age among them. The animation is visual only;
+  // the finished age is announced once, in words.
+  assert.doesNotMatch(page, /class="results"[^>]*aria-live/);
+  assert.match(page, /id="age-status"[^>]*role="status"/);
+  assert.match(age, /age-status/);
+  assert.match(age, /Age: /);
+  assert.match(page, /script\.js\?v=8/);
 });

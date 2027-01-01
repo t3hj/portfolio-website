@@ -8,6 +8,7 @@
   const yearsEl = document.getElementById('years');
   const monthsEl = document.getElementById('months');
   const daysEl = document.getElementById('days');
+  const statusEl = document.getElementById('age-status');
 
   function setError(fieldName, message){
     const el = document.querySelector(`.error[data-for="${fieldName}"]`);
@@ -73,6 +74,7 @@
   let animationRun = 0;
   function retireResult(){
     animationRun += 1;
+    if(statusEl) statusEl.textContent = '';
     yearsEl.textContent = '--';
     monthsEl.textContent = '--';
     daysEl.textContent = '--';
@@ -145,6 +147,14 @@
 
     const age = calculateAge(birth, now);
     animationRun += 1;
+    // The count-up is visual only: inside a live region it
+    // was read aloud frame by frame. The finished age is
+    // announced once, in words, beside the animation.
+    if(statusEl){
+      const part = (value, unit) => value + ' ' + unit + (value === 1 ? '' : 's');
+      statusEl.textContent = 'Age: ' + part(age.years, 'year') + ', '
+        + part(age.months, 'month') + ', ' + part(age.days, 'day') + '.';
+    }
 
     // animate from current displayed values (if numeric) else from 0
     const currentYears = parseInt(yearsEl.textContent, 10);
