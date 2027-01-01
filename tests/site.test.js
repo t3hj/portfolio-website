@@ -25,6 +25,12 @@ test('headline claims stay the checked ones', () => {
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
 });
 
+test('first screen carries dated proof, not just adjectives', () => {
+  const hero = html.slice(0, html.indexOf('stats-strip'));
+  assert.match(hero, /12 merged upstream pull requests · 31 Dec 2026/);
+  assert.doesNotMatch(hero, /12\+/);
+});
+
 test('carousel position names a card even when none fits whole', () => {
   const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
   assert.match(main, /nearest the centre/);
