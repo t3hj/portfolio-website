@@ -44,3 +44,11 @@ test('filtering projects announces how many are showing', () => {
   assert.match(html, /data-filter-status[^>]*aria-live="polite"/);
   assert.match(main, /Showing \$\{shown\} of \$\{projectCards\.length\} projects/);
 });
+
+test('decorative icons stay out of the accessibility tree', () => {
+  const icons = [...html.matchAll(/<i class="fa[^>]*>/g)].map((m) => m[0]);
+  assert.ok(icons.length > 0);
+  // 42 of 44 Font Awesome icons had no aria-hidden: decoration
+  // announced alongside the text it was decorating.
+  for (const icon of icons) assert.match(icon, /aria-hidden="true"/, icon);
+});
