@@ -319,3 +319,13 @@ test('a three-digit year is not a four-digit year', () => {
   assert.match(age, /year < 1000/);
   assert.match(page, /script\.js\?v=6/);
 });
+
+test('losing pointer capture ends the guestbook stroke', () => {
+  const guestbook = fs.readFileSync(path.join(root, 'guestbook.html'), 'utf8');
+  // Pointer capture can be taken away mid-stroke (a system
+  // gesture, the browser reclaiming the pointer) without a
+  // pointerup or pointercancel reaching the canvas: drawing
+  // stayed true, so the next finger or click was refused as
+  // a second pointer and the canvas never drew again.
+  assert.match(guestbook, /addEventListener\('lostpointercapture', endStroke\)/);
+});

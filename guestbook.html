@@ -108,6 +108,10 @@
     const endStroke = e => { if (e.pointerId === activePointer) { drawing = false; activePointer = null; } };
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);
+    // Capture can be taken away mid-stroke without an up or a
+    // cancel reaching the canvas; left drawing, the canvas
+    // refused every later pointer as a second finger.
+    canvas.addEventListener('lostpointercapture', endStroke);
     clearButton.addEventListener('click', () => { if (!hasDrawing) return; snapshot(); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); hasDrawing = false; syncButtons(); });
     downloadButton.addEventListener('click', () => { if (!hasDrawing) return; const a = document.createElement('a'); a.download = 'guestbook-doodle.png'; a.href = canvas.toDataURL('image/png'); a.click(); });
   </script>
