@@ -18,7 +18,11 @@ function tick(){if(!running||paused)return;direction=pending;locked=false;const 
    over: closing the tab mid-run lost a record the board had
    already shown being beaten, and Best sat below Score until
    the snake died. */if(snake.length-3>best){best=snake.length-3;try{localStorage.setItem('snake-browser-best',String(best));}catch{}}const next=spawn();if(!next){finish('You filled the board. You win!');return;}food=next;}draw();}
-function turn(name){if(!running||paused||locked)return;const next={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(next&&(next.x!==-direction.x||next.y!==-direction.y)){pending=next;locked=true;}}
+/* Steering straight is not a turn: pressing the direction
+   already travelled spent the one-turn-per-tick lock, so a
+   real turn pressed straight after it, inside the same
+   tick, was ignored and the snake carried on. */
+function turn(name){if(!running||paused||locked)return;const next={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[name];if(next&&next.x===direction.x&&next.y===direction.y)return;if(next&&(next.x!==-direction.x||next.y!==-direction.y)){pending=next;locked=true;}}
 function pause(){if(!running)return;paused=!paused;byId('pause').textContent=paused?'Resume':'Pause';byId('status').textContent=paused?'Paused.':'Game in progress.';}
 byId('start').addEventListener('click',()=>{clearInterval(timer);snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}];direction={x:1,y:0};pending=direction;locked=false;food=spawn();running=true;paused=false;byId('pause').disabled=false;byId('pause').textContent='Pause';byId('status').textContent='Game in progress.';canvas.focus();timer=setInterval(tick,140);draw();});byId('pause').addEventListener('click',pause);document.querySelectorAll('[data-dir]').forEach(button=>button.addEventListener('click',()=>turn(button.dataset.dir)));/* Keyboard on the document, not just the canvas: clicking a touch
    direction button took focus off the canvas and the arrow keys
