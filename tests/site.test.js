@@ -19,8 +19,7 @@ test('local references exist and carry no raw spaces', () => {
 test('headline claims stay the checked ones', () => {
   assert.match(html, /12 merged upstream pull requests/);
   assert.doesNotMatch(html, /12\+/);
-  assert.match(html, /2,097 scents and 587 guides \(31 Dec 2026\)/);
-  assert.match(html, /134 bottle photos/);
+  assert.match(html, /2,097 scents, 587 guides and 134 verified bottle photos \(31 Dec 2026\)/);
   assert.match(html, /Staff-only — no public link/);
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
 });
@@ -51,4 +50,15 @@ test('decorative icons stay out of the accessibility tree', () => {
   // 42 of 44 Font Awesome icons had no aria-hidden: decoration
   // announced alongside the text it was decorating.
   for (const icon of icons) assert.match(icon, /aria-hidden="true"/, icon);
+});
+
+test('project tags carry no undated figures', () => {
+  const tags = [...html.matchAll(/<div class="project-tags">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+  assert.ok(tags.length > 0);
+  for (const tagRow of tags) {
+    // The Sillage chips read "2,097 scents" / "134 bottle photos"
+    // with no date: cropped or screenshotted, they outlive the
+    // dated paragraph above them and go stale in silence.
+    assert.doesNotMatch(tagRow, /\d/, tagRow);
+  }
 });
