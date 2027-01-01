@@ -24,3 +24,9 @@ test('headline claims stay the checked ones', () => {
   assert.match(html, /Staff-only — no public link/);
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
 });
+
+test('carousel position names a card even when none fits whole', () => {
+  const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+  assert.match(main, /nearest the centre/);
+  assert.match(html, /scripts\/main\.js\?v=micro-3/);
+});

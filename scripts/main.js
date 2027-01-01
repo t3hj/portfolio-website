@@ -82,9 +82,17 @@ window.addEventListener('DOMContentLoaded', () => {
         const rect = card.getBoundingClientRect();
         return rect.left >= bounds.left - 2 && rect.right <= bounds.right + 2;
       });
-      if (inView.length) {
-        const first = inView[0].index + 1;
-        const last = inView[inView.length - 1].index + 1;
+      // A card wider than the track, or straddling both edges, is
+      // fully in view nowhere: the position went blank mid-scroll
+      // instead of naming the card nearest the centre.
+      const shown = inView.length ? inView : cards.map((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const centre = (bounds.left + bounds.right) / 2;
+        return {card, index, distance: Math.abs((rect.left + rect.right) / 2 - centre)};
+      }).sort((a, b) => a.distance - b.distance).slice(0, 1);
+      if (shown.length) {
+        const first = shown[0].index + 1;
+        const last = shown[shown.length - 1].index + 1;
         const label = first === last ? String(first) : first + '–' + last;
         const text = label + ' of ' + cards.length;
         if (position.textContent !== text) position.textContent = text;
