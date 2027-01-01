@@ -33,7 +33,7 @@ test('first screen carries dated proof, not just adjectives', () => {
 test('carousel position names a card even when none fits whole', () => {
   const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
   assert.match(main, /nearest the centre/);
-  assert.match(html, /scripts\/main\.js\?v=micro-5/);
+  assert.match(html, /scripts\/main\.js\?v=micro-6/);
 });
 
 test('filtering projects announces how many are showing', () => {
@@ -104,5 +104,16 @@ test('filtering does not strand focus inside a hidden card', () => {
   assert.match(main, /otherPanel\.inert && otherPanel\.contains\(active\)/);
   assert.match(main, /button\.focus\(\{preventScroll: true\}\)/);
   assert.match(main, /controls\.hidden && controls\.contains\(document\.activeElement\)[\s\S]*?track\.focus/);
-  assert.match(html, /scripts\/main\.js\?v=micro-5/);
+  assert.match(html, /scripts\/main\.js\?v=micro-6/);
+});
+
+test('a carousel arrow does not disable itself under focus', () => {
+  const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+  // Clicking Next to the end of the carousel disabled the very
+  // button keyboard focus was sitting on, and focus fell to the
+  // page body: the next Tab restarted from the top. The track
+  // is the keyboard home for this carousel, as it already is
+  // when the controls hide.
+  assert.match(main, /previous\.disabled[\s\S]*?document\.activeElement[\s\S]*?track\.focus/);
+  assert.match(html, /scripts\/main\.js\?v=micro-6/);
 });

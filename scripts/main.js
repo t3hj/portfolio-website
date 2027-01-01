@@ -83,6 +83,13 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       previous.disabled = track.scrollLeft <= 2;
       next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      // Clicking an arrow to the end of the carousel disabled
+      // the very button focus was sitting on, and focus fell to
+      // the page body; the track is the keyboard home here too.
+      if ((previous.disabled && document.activeElement === previous)
+        || (next.disabled && document.activeElement === next)) {
+        track.focus({preventScroll: true});
+      }
       const bounds = track.getBoundingClientRect();
       const inView = cards.map((card, index) => ({card, index})).filter(({card}) => {
         const rect = card.getBoundingClientRect();
