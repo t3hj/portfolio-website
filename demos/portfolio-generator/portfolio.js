@@ -11,10 +11,16 @@ function safeURL(value, host, subdomains) { try { const raw = String(value).trim
 profile wearing its country code; dropping it silently left the
 generated portfolio with no LinkedIn line at all. GitHub gets no
 such allowance: a subdomain there is a different service. */
-const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host || (subdomains && url.hostname.endsWith('.' + host) && !url.hostname.slice(0, -host.length - 1).includes('.')); const decoded = decodeURIComponent(raw); /* https on the standard port only: an http or :8443 profile
+const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host || (subdomains && url.hostname.endsWith('.' + host) && !url.hostname.slice(0, -host.length - 1).includes('.')); const decoded = decodeURIComponent(raw); /* The path can carry the credential the query was stripped
+of: a token segment, the same segment behind an encoded
+slash, or a matrix parameter printed beside the name. A
+segment that merely contains the word is a plain path. */
+const credentialName = (name) => ['token', 'accesstoken', 'authtoken', 'apikey', 'secret', 'password', 'credential', 'signature', 'privatekey', 'session', 'sessionid', 'auth', 'bearer', 'otp', 'jwt', 'passcode', 'pin', 'nonce', 'sid', 'csrf', 'xsrf', 'authcode', 'accesscode', 'secretkey', 'reset'].includes(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
+const segments = url.pathname.split('/').filter(Boolean).flatMap((segment) => { try { return decodeURIComponent(segment).split('/'); } catch { return [segment]; } }).filter(Boolean);
+const pathCredential = segments.some((segment, i) => { const [head, ...matrix] = segment.split(';'); if (matrix.some((part) => part.includes('=') && credentialName(part.split('=')[0]))) return true; if (head.includes('=') && credentialName(head.split('=')[0])) return true; const glued = /^([A-Za-z][A-Za-z0-9_-]*)([:-])(.+)$/.exec(head); if (glued && credentialName(glued[1]) && (glued[2] === ':' || /\d/.test(glued[3]))) return true; return credentialName(head) && i < segments.length - 1; }); /* https on the standard port only: an http or :8443 profile
 link printed in a PDF for employers is a downgrade or a
 different service wearing the right host name. */
-if(!(url.protocol === 'https:' && !url.port && !url.username && !url.password && hostOk && plainText(decoded) === decoded)) return ''; url.search = ''; url.hash = ''; return escapeHTML(url.href); } catch { return ''; } }
+if(!(url.protocol === 'https:' && !url.port && !url.username && !url.password && hostOk && !pathCredential && plainText(decoded) === decoded)) return ''; url.search = ''; url.hash = ''; return escapeHTML(url.href); } catch { return ''; } }
 /* A field is a line or a short paragraph, not a document: an
 unbounded paste filled the generated portfolio (and its PDF)
 whole, beside every other field. */
