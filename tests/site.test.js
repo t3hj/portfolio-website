@@ -74,3 +74,13 @@ test('every image reserves its space before it loads', () => {
     assert.match(img, /height="\d+"/, img);
   }
 });
+
+test('guestbook clear and download need a doodle first', () => {
+  const guestbook = fs.readFileSync(path.join(root, 'guestbook.html'), 'utf8');
+  // Clearing a blank canvas pushed an undo snapshot of nothing,
+  // and Download saved a blank PNG to attach to an entry: both
+  // acted as if a doodle existed when none did.
+  assert.match(guestbook, /id="clearDoodle" disabled/);
+  assert.match(guestbook, /id="downloadDoodle" disabled/);
+  assert.match(guestbook, /hasDrawing/);
+});
