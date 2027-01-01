@@ -180,7 +180,7 @@ test('game over does not disable Pause under focus', () => {
   // instead of landing on Start / restart.
   assert.match(snake, /document\.activeElement===byId\('pause'\)/);
   assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('a mistyped address lands on a page with a way back', () => {
@@ -275,7 +275,7 @@ test('snake does not hijack browser shortcuts', () => {
   // Ctrl+P paused the game and swallowed the print shortcut,
   // and Alt+Arrow steered instead of navigating.
   assert.match(snake, /event\.ctrlKey\|\|event\.metaKey\|\|event\.altKey/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('a conversion too small to represent is not printed as zero', () => {
@@ -307,7 +307,7 @@ test('holding P does not flicker snake pause on and off', () => {
   // P was held: the game flickered paused/running and where it
   // landed depended on the exact moment the key came up.
   assert.match(snake, /event\.key\.toLowerCase\(\)==='p'&&running&&!event\.repeat/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('a three-digit year is not a four-digit year', () => {
@@ -374,7 +374,7 @@ test('the snake cannot be coloured into the board', () => {
   // the default green, and says so.
   assert.match(snake, /too close to the board/);
   assert.match(snake, /headColor\(\)/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('the snake head cannot match the food or its body', () => {
@@ -386,7 +386,7 @@ test('the snake head cannot match the food or its body', () => {
   // indistinguishable from what it was chasing or trailing.
   assert.match(snake, /#5aa9ff/);
   assert.match(snake, /too close to the board, food or body/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('a credential in a profile link path stays out of the portfolio', () => {
@@ -585,5 +585,17 @@ test('snake steering straight does not eat the next turn', () => {
   // and the snake carried on into the wall. Steering
   // straight is not a turn and must not spend the lock.
   assert.match(snake, /next\.x===direction\.x&&next\.y===direction\.y/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
+});
+
+test('a good snake colour retires the colour warning', () => {
+  const snake = fs.readFileSync(path.join(root, 'demos/SnakeGame/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/SnakeGame/index.html'), 'utf8');
+  // Choosing a colour too close to the board warned that
+  // the snake stays green; choosing a good colour after it
+  // changed the head but left the warning standing, saying
+  // the snake stays green beside a head that no longer was.
+  assert.match(snake, /colourWarning/);
+  assert.match(snake, /status'\)\.textContent===colourWarning/);
+  assert.match(page, /app\.js\?v=11/);
 });
