@@ -209,7 +209,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   }
   assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
-  assert.match(generatorPage, /portfolio\.js\?v=8/);
+  assert.match(generatorPage, /portfolio\.js\?v=9/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
   assert.match(weatherPage, /app\.js\?v=13/);
 });
@@ -244,4 +244,15 @@ test('stars and forks do not borrow upstream numbers', () => {
   assert.match(stats, /repos\.filter\(repo => !repo\.fork\)[\s\S]*forks_count/);
   assert.match(stats, /portfolio:github:t3hj:v2/);
   assert.match(html, /stars and forks count original repositories only/);
+});
+
+test('downloading the generated portfolio does not strand focus', () => {
+  const generator = require('node:fs').readFileSync(require('node:path').join(root, 'demos/portfolio-generator/portfolio.js'), 'utf8');
+  const page = require('node:fs').readFileSync(require('node:path').join(root, 'demos/portfolio-generator/index.html'), 'utf8');
+  // Download hid itself while keyboard focus sat on it, so focus
+  // fell to the page body for the whole export and stayed there.
+  assert.match(generator, /document\.activeElement === button[\s\S]*portfolioName/);
+  assert.match(generator, /button\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(page, /id="portfolioName"[^>]*tabindex="-1"/);
+  assert.match(page, /portfolio\.js\?v=9/);
 });

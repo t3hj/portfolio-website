@@ -151,8 +151,18 @@ document.getElementById('downloadPortfolio').addEventListener('click', async fun
     const element = document.getElementById('portfolioDisplay');
     const button = document.getElementById('downloadPortfolio');
     if (typeof html2pdf !== 'function') { window.print(); return; }
+    // Hiding the button under keyboard focus dropped focus to
+    // the page body for the whole export; the generated name is
+    // the keyboard home while it runs, and focus returns after.
+    const hadFocus = document.activeElement === button;
     button.hidden = true;
+    if (hadFocus) document.getElementById('portfolioName').focus({ preventScroll: true });
     try { await html2pdf().from(element).save('portfolio.pdf'); }
     catch { window.print(); }
-    finally { button.hidden = false; }
+    finally {
+        button.hidden = false;
+        if (hadFocus && document.activeElement === document.getElementById('portfolioName')) {
+            button.focus({ preventScroll: true });
+        }
+    }
 });
