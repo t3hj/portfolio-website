@@ -966,7 +966,7 @@ test('the screenshot notes do not call a stale capture current', () => {
   assert.match(notes, /retake is owed/);
 });
 
-test('the CV download carries its regeneration flag', () => {
+test('the stale CV is not offered for download', () => {
   // The Dec 2026 CV PDF predates the checked claims and needs
   // regenerating; the repo said only "check the CV download", so
   // nothing stopped it being sent as current. Flag only here:
@@ -974,6 +974,8 @@ test('the CV download carries its regeneration flag', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(readme, /Tehj_Patel_CV\.pdf[^\n]*needs regenerating/);
   assert.match(readme, /do not send it as current/);
+  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.doesNotMatch(index, /Tehj_Patel_CV\.pdf/);
 });
 
 test('a cookie in a profile link stays out of the portfolio', () => {
