@@ -180,7 +180,7 @@ test('game over does not disable Pause under focus', () => {
   // instead of landing on Start / restart.
   assert.match(snake, /document\.activeElement===byId\('pause'\)/);
   assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=7/);
+  assert.match(page, /app\.js\?v=8/);
 });
 
 test('a mistyped address lands on a page with a way back', () => {
@@ -275,7 +275,7 @@ test('snake does not hijack browser shortcuts', () => {
   // Ctrl+P paused the game and swallowed the print shortcut,
   // and Alt+Arrow steered instead of navigating.
   assert.match(snake, /event\.ctrlKey\|\|event\.metaKey\|\|event\.altKey/);
-  assert.match(page, /app\.js\?v=7/);
+  assert.match(page, /app\.js\?v=8/);
 });
 
 test('a conversion too small to represent is not printed as zero', () => {
@@ -307,7 +307,7 @@ test('holding P does not flicker snake pause on and off', () => {
   // P was held: the game flickered paused/running and where it
   // landed depended on the exact moment the key came up.
   assert.match(snake, /event\.key\.toLowerCase\(\)==='p'&&running&&!event\.repeat/);
-  assert.match(page, /app\.js\?v=7/);
+  assert.match(page, /app\.js\?v=8/);
 });
 
 test('a three-digit year is not a four-digit year', () => {
@@ -362,4 +362,17 @@ test('a minus-zero measurement is not negative either', () => {
   // zero on both sides of the equality.
   assert.match(unit, /const fmt=n=>\{n=n===0\?0:n;/);
   assert.match(page, /app\.js\?v=7/);
+});
+
+test('the snake cannot be coloured into the board', () => {
+  const snake = fs.readFileSync(path.join(root, 'demos/SnakeGame/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/SnakeGame/index.html'), 'utf8');
+  // The colour picker offers the board's own navy: choosing it
+  // (or anything near it) made the head vanish into the
+  // background mid-game, with the score still counting a snake
+  // nobody could see. A colour too close to the board keeps
+  // the default green, and says so.
+  assert.match(snake, /too close to the board/);
+  assert.match(snake, /headColor\(\)/);
+  assert.match(page, /app\.js\?v=8/);
 });
