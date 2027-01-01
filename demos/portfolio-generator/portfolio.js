@@ -2,7 +2,7 @@ function escapeHTML(value) { return String(value).replace(/[&<>"']/g, character 
 // Escaping stops markup, not reordering: a bidi override or
 // zero-width mark in a field printed the generated portfolio in an
 // order its author never wrote. The marks go, as in the other demos.
-const INVISIBLE = /[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu;
+const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu;
 function plainText(value) { return String(value).replace(INVISIBLE, ''); }
 // A profile link's query and fragment never ride into the generated
 // portfolio: ?trk= tracking and #access_token= tokens printed beside

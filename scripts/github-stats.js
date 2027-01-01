@@ -32,7 +32,7 @@
       // description reorder the rendered text into wording the
       // repo never wrote; a cache carrying them is not one a
       // fetch here would write.
-      && !/[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/u.test(repo.description + repo.language));
+      && !/[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/u.test(repo.description + repo.language));
   // Fit text to a UTF-16 length limit without splitting a
   // surrogate pair: slicing 500 code points of emoji produced a
   // 1000-unit string the cache shape then rejected, blanking
@@ -41,7 +41,7 @@
     let out = '';
     // Strip bidi/control characters at the source so the cache
     // shape above never has to reject a real fetch over them.
-    for (const ch of text.replace(/[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu, ' ')) {
+    for (const ch of text.replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu, ' ')) {
       if (out.length + ch.length > limit) break;
       out += ch;
     }

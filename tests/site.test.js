@@ -158,7 +158,7 @@ test('github stats label says only what happened', () => {
   assert.match(stats, /render\(data, savedOk \? 'fresh-saved' : 'fresh'\);/);
   assert.match(stats, /render\(cached, 'stale'\);/);
   assert.match(stats, /Live data could not be loaded just now/);
-  assert.match(html, /scripts\/github-stats\.js\?v=micro-8/);
+  assert.match(html, /scripts\/github-stats\.js\?v=micro-9/);
 });
 
 test('the winning move does not disable itself under focus', () => {
@@ -169,7 +169,7 @@ test('the winning move does not disable itself under focus', () => {
   // to the page body instead of landing on New match.
   assert.match(rps, /document\.activeElement/);
   assert.match(rps, /byId\('restart'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=9/);
+  assert.match(page, /app\.js\?v=10/);
 });
 
 test('game over does not disable Pause under focus', () => {
@@ -190,4 +190,26 @@ test('a mistyped address lands on a page with a way back', () => {
   const page = fs.readFileSync(path.join(root, '404.html'), 'utf8');
   assert.match(page, /href="\/portfolio-website\/"/);
   assert.match(page, /noindex/);
+});
+
+test('line separators and C1 controls are invisible marks too', () => {
+  // The mark sets caught bidi overrides and zero-width marks
+  // but not U+2028/U+2029 or the C1 controls: a repo
+  // description, place name or generated-portfolio field
+  // carrying one printed a line break (or a control) its
+  // author never wrote, splitting the text into wording that
+  // reads as a second line of record.
+  const stats = fs.readFileSync(path.join(root, 'scripts/github-stats.js'), 'utf8');
+  const generator = fs.readFileSync(path.join(root, 'demos/portfolio-generator/portfolio.js'), 'utf8');
+  const weather = fs.readFileSync(path.join(root, 'demos/weather-app/app.js'), 'utf8');
+  const rps = fs.readFileSync(path.join(root, 'demos/RockPaperScissorsGUI/app.js'), 'utf8');
+  for (const source of [stats, generator, weather, rps]) {
+    assert.match(source, /\\u007f-\\u009f/);
+    assert.match(source, /\\u2028\\u2029/);
+  }
+  assert.match(html, /scripts\/github-stats\.js\?v=micro-9/);
+  const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
+  assert.match(generatorPage, /portfolio\.js\?v=8/);
+  const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
+  assert.match(weatherPage, /app\.js\?v=12/);
 });

@@ -6,7 +6,7 @@ function describeWeather(code){if(!Number.isInteger(code))return 'Weather condit
    The marks go, as in the other demos. */
 /* A place name is a name, not a document: an unbounded one from
    the service filled the location list and heading whole. */
-const plainPlace=value=>typeof value==='string'?[...value.replace(/[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu,'').trim()].slice(0,120).join(''):'';
+const plainPlace=value=>typeof value==='string'?[...value.replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu,'').trim()].slice(0,120).join(''):'';
 /* A null body from the service is incomplete data, not a
    TypeError to print as the forecast. */
 async function getJSON(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(url,{signal:controller.signal,credentials:'omit'});if(!response.ok)throw Error('The weather service is unavailable. Please try again.');return await response.json();}finally{clearTimeout(timer);}}
