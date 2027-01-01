@@ -53,7 +53,20 @@
     // The flag travels with each snapshot, so undoing back to
     // blank disables them again.
     let hasDrawing = false;
-    function syncButtons(){ undoButton.disabled = history.length === 0; clearButton.disabled = !hasDrawing; downloadButton.disabled = !hasDrawing; }
+    function syncButtons(){
+      undoButton.disabled = history.length === 0;
+      clearButton.disabled = !hasDrawing;
+      downloadButton.disabled = !hasDrawing;
+      // Pressing Clear disabled Clear and Download under the
+      // focus that pressed it, and undoing the last stroke did
+      // the same to Undo: focus fell to the page body. The
+      // canvas is the keyboard home here.
+      const active = document.activeElement;
+      if (active && active.disabled
+        && (active === undoButton || active === clearButton || active === downloadButton)) {
+        canvas.focus({ preventScroll: true });
+      }
+    }
     function snapshot(){ history.push({ image: ctx.getImageData(0, 0, canvas.width, canvas.height), hasDrawing }); if (history.length > 20) history.shift(); }
     function undo(){ const previous = history.pop(); if (!previous) return; ctx.putImageData(previous.image, 0, 0); hasDrawing = previous.hasDrawing; syncButtons(); }
     undoButton.addEventListener('click', undo);

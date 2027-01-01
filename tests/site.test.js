@@ -129,3 +129,14 @@ test('other projects are reachable without JavaScript', () => {
   assert.match(main, /setOtherOpen\(false\)/);
   assert.match(html, /scripts\/main\.js\?v=micro-7/);
 });
+
+test('guestbook buttons do not disable themselves under focus', () => {
+  const guestbook = fs.readFileSync(path.join(root, 'guestbook.html'), 'utf8');
+  // Pressing Clear emptied the canvas and disabled Clear (and
+  // Download) under the very focus that pressed it; undoing the
+  // last stroke did the same to Undo. Focus fell to the page
+  // body and the next Tab restarted from the top. The canvas is
+  // the keyboard home here.
+  assert.match(guestbook, /document\.activeElement/);
+  assert.match(guestbook, /canvas\.focus\(\{ preventScroll: true \}\)/);
+});
