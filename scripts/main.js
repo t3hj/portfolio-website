@@ -53,6 +53,11 @@ window.addEventListener('DOMContentLoaded', () => {
       otherPanel.inert = !open;
     };
 
+    // The panel ships reachable (no inert in the HTML) so the
+    // projects behind it survive with JavaScript off; the
+    // script is what closes it.
+    setOtherOpen(false);
+
     otherToggle.addEventListener('click', () => {
       const isOpen = otherToggle.getAttribute('aria-expanded') === 'true';
       setOtherOpen(!isOpen);
