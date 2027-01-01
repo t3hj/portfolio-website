@@ -47,12 +47,26 @@
       days: Math.round((end - anchor(totalMonths)) / 86400000)};
   }
 
+  // A slow animation from the last calculation must not overwrite
+  // the new one: submitting again while the numbers were still
+  // counting left the first run's frames landing after the second
+  // had finished, printing an age nobody asked for.
+  let animationRun = 0;
+  function retireResult(){
+    animationRun += 1;
+    yearsEl.textContent = '--';
+    monthsEl.textContent = '--';
+    daysEl.textContent = '--';
+  }
+
   function animateValue(el, start, end, duration=800){
+    const run = animationRun;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = String(end); return; }
     const startTime = performance.now();
     const range = end - start;
     if(range === 0) { el.textContent = String(end); return; }
     function step(now){
+      if(run !== animationRun) return;
       const t = Math.min(1, (now - startTime)/duration);
       const ease = t<.5 ? 2*t*t : -1 + (4 - 2*t)*t; // easeInOut
       const val = Math.round(start + range * ease);
@@ -61,6 +75,10 @@
     }
     requestAnimationFrame(step);
   }
+
+  [['day', dayInput], ['month', monthInput], ['year', yearInput]].forEach(([field, input]) => {
+    input.addEventListener('input', () => { retireResult(); setError(field, ''); });
+  });
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
@@ -72,30 +90,32 @@
 
     let hasError = false;
 
-    if(!dayInput.value){ setError('day', "This field is required"); hasError = true; }
-    if(!monthInput.value){ setError('month', "This field is required"); hasError = true; }
-    if(!yearInput.value){ setError('year', "This field is required"); hasError = true; }
+    if(!dayInput.value.trim()){ setError('day', "This field is required"); hasError = true; }
+    if(!monthInput.value.trim()){ setError('month', "This field is required"); hasError = true; }
+    if(!yearInput.value.trim()){ setError('year', "This field is required"); hasError = true; }
 
-    if(hasError) return;
+    if(hasError){ retireResult(); return; }
 
     if(!(Number.isInteger(day) && day >= 1 && day <= 31)){ setError('day', 'Must be a valid day'); hasError = true; }
     if(!(Number.isInteger(month) && month >=1 && month <=12)){ setError('month', 'Must be a valid month'); hasError = true; }
     if(!Number.isInteger(year) || year < 100 || year > new Date().getFullYear()){ setError('year', 'Must be in the past'); hasError = true; }
 
-    if(hasError) return;
+    if(hasError){ retireResult(); return; }
 
     if(!isValidDate(year, month, day)){
       setError('day', 'Must be a valid date');
       setError('month', 'Must be a valid date');
       setError('year', 'Must be a valid date');
+      retireResult();
       return;
     }
 
     const birth = new Date(year, month-1, day);
     const now = new Date();
-    if(birth > now){ setError('year','Must be in the past'); return; }
+    if(birth > now){ setError('year','Must be in the past'); retireResult(); return; }
 
     const age = calculateAge(birth, now);
+    animationRun += 1;
 
     // animate from current displayed values (if numeric) else from 0
     const currentYears = parseInt(yearsEl.textContent, 10);
