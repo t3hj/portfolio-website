@@ -309,3 +309,13 @@ test('holding P does not flicker snake pause on and off', () => {
   assert.match(snake, /event\.key\.toLowerCase\(\)==='p'&&running&&!event\.repeat/);
   assert.match(page, /app\.js\?v=7/);
 });
+
+test('a three-digit year is not a four-digit year', () => {
+  const age = fs.readFileSync(path.join(root, 'demos/age-calculator-app-main/script.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/age-calculator-app-main/index.html'), 'utf8');
+  // "99" was refused with "Use a four-digit year", but "999"
+  // and "100" — three digits, the same ambiguity a digit
+  // longer — were accepted and aged a thousand years.
+  assert.match(age, /year < 1000/);
+  assert.match(page, /script\.js\?v=6/);
+});

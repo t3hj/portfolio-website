@@ -104,9 +104,10 @@
     if(!(Number.isInteger(month) && month >=1 && month <=12)){ setError('month', 'Must be a valid month'); hasError = true; }
     // A two-digit year is ambiguous, not future: "99" was refused
     // as "Must be in the past", sending the reader to fix the
-    // wrong thing.
+    // wrong thing. Three digits is the same ambiguity a digit
+    // longer: "999" was accepted and aged a thousand years.
     if(!Number.isInteger(year) || year > new Date().getFullYear()){ setError('year', 'Must be in the past'); hasError = true; }
-    else if(year < 100){ setError('year', 'Use a four-digit year'); hasError = true; }
+    else if(year < 1000){ setError('year', 'Use a four-digit year'); hasError = true; }
 
     if(hasError){ retireResult(); return; }
 
