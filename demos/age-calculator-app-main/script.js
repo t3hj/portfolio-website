@@ -84,9 +84,13 @@
     e.preventDefault();
     clearErrors();
 
-    const day = Number(dayInput.value);
-    const month = Number(monthInput.value);
-    const year = Number(yearInput.value);
+    // Digits are the date: a number input happily carries "1e1"
+    // and "2e3", and Number() read them as the 10th and the year
+    // 2000 — an age for a birth date nobody typed.
+    const digitsOnly = (value) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN);
+    const day = digitsOnly(dayInput.value);
+    const month = digitsOnly(monthInput.value);
+    const year = digitsOnly(yearInput.value);
 
     let hasError = false;
 
