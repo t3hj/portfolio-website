@@ -13,7 +13,8 @@ if(converted===0&&Number(value)!==0&&byId('category').value!=='Temperature')thro
    spells. Both sides are formatted the same way, and a value
    longer than any measurement needs is refused. */
 if(value.trim().length>32)throw Error('Enter a shorter value.');
-const fmt=n=>n!==0&&(Math.abs(n)<.001||Math.abs(n)>=1e15)?n.toPrecision(12):Number(n.toPrecision(12)).toLocaleString(undefined,{maximumSignificantDigits:12});byId('result').textContent=fmt(Number(value))+' '+byId('from').value+' = '+fmt(converted)+' '+byId('to').value;}catch(error){byId('result').textContent=error.message;}}byId('category').addEventListener('change',fillUnits);
+/* Minus zero is not below zero, so "-0" passed the negative check and formatted back signed: "-0 Meters = -0 Kilometers". Zero is zero on both sides. */
+const fmt=n=>{n=n===0?0:n;return n!==0&&(Math.abs(n)<.001||Math.abs(n)>=1e15)?n.toPrecision(12):Number(n.toPrecision(12)).toLocaleString(undefined,{maximumSignificantDigits:12});};byId('result').textContent=fmt(Number(value))+' '+byId('from').value+' = '+fmt(converted)+' '+byId('to').value;}catch(error){byId('result').textContent=error.message;}}byId('category').addEventListener('change',fillUnits);
 /* Changing the value or either unit retires the old result: it
    stayed printed as an equality for inputs no longer on screen. */
 for(const id of ['value','from','to'])for(const type of ['input','change'])byId(id).addEventListener(type,()=>{byId('result').textContent='Convert to see the result for these inputs.';});byId('convert').addEventListener('submit',event=>{event.preventDefault();show();});byId('swap').addEventListener('click',()=>{const from=byId('from').value;byId('from').value=byId('to').value;byId('to').value=from;show();});fillUnits();

@@ -287,7 +287,7 @@ test('a conversion too small to represent is not printed as zero', () => {
   // 5e-324 metres "equals" 0 kilometres.
   assert.match(unit, /converted===0&&Number\(value\)!==0&&byId\('category'\)\.value!=='Temperature'/);
   assert.match(unit, /Result is too small/);
-  assert.match(page, /app\.js\?v=6/);
+  assert.match(page, /app\.js\?v=7/);
 });
 
 test('a minus-zero amount is not negative money', () => {
@@ -351,4 +351,15 @@ test('a blank city is asked for, not searched for', () => {
   // named, instead of asking for the city.
   assert.match(weather, /Enter a city or town first/);
   assert.match(page, /app\.js\?v=14/);
+});
+
+test('a minus-zero measurement is not negative either', () => {
+  const unit = fs.readFileSync(path.join(root, 'demos/unit-converter/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/unit-converter/index.html'), 'utf8');
+  // "-0" is not below zero, so it passed the negative check,
+  // and the formatter printed it back signed: "-0 Meters =
+  // -0 Kilometers", a length below nothing. Zero formats as
+  // zero on both sides of the equality.
+  assert.match(unit, /const fmt=n=>\{n=n===0\?0:n;/);
+  assert.match(page, /app\.js\?v=7/);
 });
