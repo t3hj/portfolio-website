@@ -19,7 +19,11 @@ test('local references exist and carry no raw spaces', () => {
 test('headline claims stay the checked ones', () => {
   assert.match(html, /12 merged upstream pull requests/);
   assert.doesNotMatch(html, /12\+/);
-  assert.match(html, /2,097 scents, 587 guides and 134 verified bottle photos \(31 Dec 2026\)/);
+  // 587 is the page count, not the guide count: the guides
+  // themselves number fewer, and the copy must not promote
+  // pages into guides.
+  assert.match(html, /2,097 scents, 587 guide pages and 134 verified bottle photos \(31 Dec 2026\)/);
+  assert.doesNotMatch(html, /587 guides/);
   assert.match(html, /Staff-only — no public link/);
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
 });
