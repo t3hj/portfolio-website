@@ -211,5 +211,26 @@ test('line separators and C1 controls are invisible marks too', () => {
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
   assert.match(generatorPage, /portfolio\.js\?v=8/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
-  assert.match(weatherPage, /app\.js\?v=12/);
+  assert.match(weatherPage, /app\.js\?v=13/);
+});
+
+test('a busy search does not disable the button under focus', () => {
+  // Pressing Find locations (or Convert) disabled every input
+  // including the button keyboard focus was sitting on, and
+  // focus fell to the page body for the whole fetch — the same
+  // stranding fixed in the games and guestbook. The status
+  // line is the keyboard home while busy, and focus returns
+  // to the control that was pressed when the fetch lands.
+  const weather = fs.readFileSync(path.join(root, 'demos/weather-app/app.js'), 'utf8');
+  const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
+  const currency = fs.readFileSync(path.join(root, 'demos/currency-converter/app.js'), 'utf8');
+  const currencyPage = fs.readFileSync(path.join(root, 'demos/currency-converter/index.html'), 'utf8');
+  assert.match(weather, /busyFocus/);
+  assert.match(weather, /\$\('status'\)\.focus\(\{preventScroll:true\}\)/);
+  assert.match(weatherPage, /id="status"[^>]*tabindex="-1"/);
+  assert.match(weatherPage, /app\.js\?v=13/);
+  assert.match(currency, /busyFocus/);
+  assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
+  assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
+  assert.match(currencyPage, /app\.js\?v=8/);
 });

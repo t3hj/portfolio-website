@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id);let locations=[];let busy=false;
+const $=id=>document.getElementById(id);let locations=[];let busy=false;let busyFocus=null;
 function describeWeather(code){if(!Number.isInteger(code))return 'Weather conditions';if(code===0)return 'Clear sky';if(code>=1&&code<=3)return 'Partly cloudy / overcast';if(code===45||code===48)return 'Fog';if(code>=51&&code<=57)return 'Drizzle';if(code>=61&&code<=67)return 'Rain';if(code>=71&&code<=77)return 'Snow';if(code>=80&&code<=82)return 'Rain showers';if(code>=85&&code<=86)return 'Snow showers';if(code===95||code===96||code===99)return 'Thunderstorms';return 'Weather conditions';}
 /* Place names come from the geocoding service, not from this page:
    a bidi override or zero-width mark in one reorders the location
@@ -13,7 +13,11 @@ async function getJSON(url){const controller=new AbortController();const timer=s
 /* The city and location inputs disable with the buttons: editing
    mid-search let the old search land its places under the new
    city name. */
-function setBusy(value){busy=value;$('searchButton').disabled=value;$('showWeather').disabled=value;$('city').disabled=value;$('location').disabled=value;}
+/* Disabling the button or input under keyboard focus dropped
+   focus to the page body for the whole fetch. The status line
+   is the keyboard home while busy; focus returns to the
+   control that was pressed when the fetch lands. */
+function setBusy(value){busy=value;const controls=[$('searchButton'),$('showWeather'),$('city'),$('location')];if(value&&controls.includes(document.activeElement)){busyFocus=document.activeElement;$('status').focus({preventScroll:true});}controls.forEach(control=>control.disabled=value);if(!value&&busyFocus&&document.activeElement===$('status'))busyFocus.focus({preventScroll:true});if(!value)busyFocus=null;}
 /* Editing the city retires the places and forecast beside it: the
    location list for the old search stayed selectable under a new
    city name, and its weather printed as that city's. Choosing a
