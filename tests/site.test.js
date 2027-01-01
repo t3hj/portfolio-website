@@ -728,3 +728,19 @@ test('a security key segment in a profile link stays out of the portfolio', () =
     'https://github.com/t3hj/doorway');
   assert.match(page, /portfolio\.js\?v=17/);
 });
+
+test('the qr code says what it is, and says it again', () => {
+  const qr = fs.readFileSync(path.join(root, 'demos/qr-code-generator/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/qr-code-generator/index.html'), 'utf8');
+  // The canvas carried an aria-label with no role to hang it
+  // on, so a screen reader met an unlabelled graphic where the
+  // code was. And generating the same code twice set the
+  // status to the text it already held, announcing nothing
+  // the second time. The status clears and lands again.
+  assert.match(page, /<canvas id="qr" hidden role="img" aria-label="Generated QR code">/);
+  assert.match(qr, /function say\(text\)/);
+  assert.match(qr, /status\.textContent===text/);
+  assert.match(qr, /requestAnimationFrame/);
+  assert.match(qr, /say\('QR code ready\./);
+  assert.match(page, /app\.js\?v=2/);
+});
