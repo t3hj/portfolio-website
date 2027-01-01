@@ -7,11 +7,19 @@ function plainText(value) { return String(value).replace(INVISIBLE, ''); }
 // A profile link's query and fragment never ride into the generated
 // portfolio: ?trk= tracking and #access_token= tokens printed beside
 // the name in a PDF meant to be sent to employers.
-function safeURL(value, host) { try { const raw = String(value).trim(); const url = new URL(raw); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; const decoded = decodeURIComponent(raw); /* https on the standard port only: an http or :8443 profile
+function safeURL(value, host, subdomains) { try { const raw = String(value).trim(); const url = new URL(raw); /* A regional LinkedIn address (uk.linkedin.com) is the same
+profile wearing its country code; dropping it silently left the
+generated portfolio with no LinkedIn line at all. GitHub gets no
+such allowance: a subdomain there is a different service. */
+const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host || (subdomains && url.hostname.endsWith('.' + host) && !url.hostname.slice(0, -host.length - 1).includes('.')); const decoded = decodeURIComponent(raw); /* https on the standard port only: an http or :8443 profile
 link printed in a PDF for employers is a downgrade or a
 different service wearing the right host name. */
 if(!(url.protocol === 'https:' && !url.port && !url.username && !url.password && hostOk && plainText(decoded) === decoded)) return ''; url.search = ''; url.hash = ''; return escapeHTML(url.href); } catch { return ''; } }
-function cleanField(id) { return escapeHTML(plainText(document.getElementById(id).value).trim()); }
+/* A field is a line or a short paragraph, not a document: an
+unbounded paste filled the generated portfolio (and its PDF)
+whole, beside every other field. */
+const capField = (value) => [...value].slice(0, 1000).join('');
+function cleanField(id) { return escapeHTML(capField(plainText(document.getElementById(id).value).trim())); }
 let portfolioGeneration = 0;
 // The generated preview is a snapshot of the form at Generate time.
 // Editing anything afterwards left Download exporting the old
@@ -49,12 +57,12 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
     const profileImageInput = document.getElementById('profileImage');
     const profileImage = profileImageInput.files[0];
     const name = cleanField('name');
-    const plainName = plainText(document.getElementById('name').value).trim();
+    const plainName = capField(plainText(document.getElementById('name').value).trim());
     const role = cleanField('role');
     const phone = cleanField('phone');
     const email = cleanField('email');
     const address = cleanField('address');
-    const linkedin = safeURL(document.getElementById('linkedin').value, 'linkedin.com');
+    const linkedin = safeURL(document.getElementById('linkedin').value, 'linkedin.com', true);
     const github = safeURL(document.getElementById('github').value, 'github.com');
     const languages = cleanField('languages');
     const hobbies = cleanField('hobbies');
@@ -62,7 +70,7 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
     const certificates = cleanField('certificates');
 
     const entryBox = (values, labels) => {
-        const filled = values.map(value => plainText(value).trim());
+        const filled = values.map(value => capField(plainText(value).trim()));
         if (!filled.some(Boolean)) return '';
         const [title, ...rest] = filled;
         return `<div class="box">${title ? `<h3>${escapeHTML(title)}</h3>` : ''}${rest.map((value, i) => value ? `<p>${labels[i] ? `<strong>${labels[i]}:</strong> ` : ''}${escapeHTML(value)}</p>` : '').join('')}</div>`;
