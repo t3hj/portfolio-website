@@ -287,7 +287,7 @@ test('a conversion too small to represent is not printed as zero', () => {
   // 5e-324 metres "equals" 0 kilometres.
   assert.match(unit, /converted===0&&Number\(value\)!==0&&byId\('category'\)\.value!=='Temperature'/);
   assert.match(unit, /Result is too small/);
-  assert.match(page, /app\.js\?v=7/);
+  assert.match(page, /app\.js\?v=8/);
 });
 
 test('a minus-zero amount is not negative money', () => {
@@ -361,7 +361,7 @@ test('a minus-zero measurement is not negative either', () => {
   // -0 Kilometers", a length below nothing. Zero formats as
   // zero on both sides of the equality.
   assert.match(unit, /const fmt=n=>\{n=n===0\?0:n;/);
-  assert.match(page, /app\.js\?v=7/);
+  assert.match(page, /app\.js\?v=8/);
 });
 
 test('the snake cannot be coloured into the board', () => {
@@ -424,4 +424,22 @@ test('an underscore does not hide a profile credential either', () => {
   assert.equal(safeURL('https://github.com/t3hj/token-ring', 'github.com'),
     'https://github.com/t3hj/token-ring');
   assert.match(page, /portfolio\.js\?v=12/);
+});
+
+test('a large conversion is grouped, not scientific', () => {
+  const unit = fs.readFileSync(path.join(root, 'demos/unit-converter/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/unit-converter/index.html'), 'utf8');
+  // At a quadrillion the formatter switched to scientific
+  // notation with eleven decimal places ("1.00000000000e+15
+  // Meters") beside a page that groups every smaller number,
+  // and a tiny result kept its precision padding
+  // ("0.000999900000000"). Both sides read as measurements.
+  const fmtStart = unit.indexOf('const fmt=');
+  const fmt = new Function(`${unit.slice(fmtStart, unit.indexOf(';byId', fmtStart))}; return fmt;`)();
+  assert.equal(fmt(1e15), (1e15).toLocaleString(undefined, { maximumSignificantDigits: 12 }));
+  assert.ok(!fmt(1e15).includes('e+'));
+  assert.equal(fmt(0.0009999), '0.0009999');
+  assert.equal(fmt(5e-7), '5e-7');
+  assert.equal(fmt(1000000), (1000000).toLocaleString(undefined, { maximumSignificantDigits: 12 }));
+  assert.match(page, /app\.js\?v=8/);
 });
