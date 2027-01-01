@@ -156,3 +156,14 @@ test('github stats label says only what happened', () => {
   assert.match(stats, /Live data could not be loaded just now/);
   assert.match(html, /scripts\/github-stats\.js\?v=micro-8/);
 });
+
+test('the winning move does not disable itself under focus', () => {
+  const rps = fs.readFileSync(path.join(root, 'demos/RockPaperScissorsGUI/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/RockPaperScissorsGUI/index.html'), 'utf8');
+  // The move that ended the match disabled every choice button,
+  // including the one keyboard focus was sitting on: focus fell
+  // to the page body instead of landing on New match.
+  assert.match(rps, /document\.activeElement/);
+  assert.match(rps, /byId\('restart'\)\.focus\(\{preventScroll:true\}\)/);
+  assert.match(page, /app\.js\?v=9/);
+});
