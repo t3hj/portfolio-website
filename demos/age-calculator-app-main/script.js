@@ -12,6 +12,25 @@
   function setError(fieldName, message){
     const el = document.querySelector(`.error[data-for="${fieldName}"]`);
     if(el) el.textContent = message || '';
+    // The error is the field's description, and the field is
+    // marked invalid while it stands: written into a bare span
+    // beside the field, it announced nothing to a screen
+    // reader, and focus stayed on Calculate.
+    const input = document.getElementById(fieldName);
+    if(input){
+      if(message) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function focusFirstError(){
+    for(const field of ['day','month','year']){
+      const el = document.querySelector(`.error[data-for="${field}"]`);
+      if(el && el.textContent){
+        document.getElementById(field).focus({ preventScroll: true });
+        return;
+      }
+    }
   }
 
   function clearErrors(){
@@ -98,7 +117,7 @@
     if(!monthInput.value.trim()){ setError('month', "This field is required"); hasError = true; }
     if(!yearInput.value.trim()){ setError('year', "This field is required"); hasError = true; }
 
-    if(hasError){ retireResult(); return; }
+    if(hasError){ retireResult(); focusFirstError(); return; }
 
     if(!(Number.isInteger(day) && day >= 1 && day <= 31)){ setError('day', 'Must be a valid day'); hasError = true; }
     if(!(Number.isInteger(month) && month >=1 && month <=12)){ setError('month', 'Must be a valid month'); hasError = true; }
@@ -109,19 +128,20 @@
     if(!Number.isInteger(year) || year > new Date().getFullYear()){ setError('year', 'Must be in the past'); hasError = true; }
     else if(year < 1000){ setError('year', 'Use a four-digit year'); hasError = true; }
 
-    if(hasError){ retireResult(); return; }
+    if(hasError){ retireResult(); focusFirstError(); return; }
 
     if(!isValidDate(year, month, day)){
       setError('day', 'Must be a valid date');
       setError('month', 'Must be a valid date');
       setError('year', 'Must be a valid date');
       retireResult();
+      focusFirstError();
       return;
     }
 
     const birth = new Date(year, month-1, day);
     const now = new Date();
-    if(birth > now){ setError('year','Must be in the past'); retireResult(); return; }
+    if(birth > now){ setError('year','Must be in the past'); retireResult(); focusFirstError(); return; }
 
     const age = calculateAge(birth, now);
     animationRun += 1;

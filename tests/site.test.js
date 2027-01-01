@@ -317,7 +317,7 @@ test('a three-digit year is not a four-digit year', () => {
   // and "100" — three digits, the same ambiguity a digit
   // longer — were accepted and aged a thousand years.
   assert.match(age, /year < 1000/);
-  assert.match(page, /script\.js\?v=6/);
+  assert.match(page, /script\.js\?v=7/);
 });
 
 test('losing pointer capture ends the guestbook stroke', () => {
@@ -442,4 +442,22 @@ test('a large conversion is grouped, not scientific', () => {
   assert.equal(fmt(5e-7), '5e-7');
   assert.equal(fmt(1000000), (1000000).toLocaleString(undefined, { maximumSignificantDigits: 12 }));
   assert.match(page, /app\.js\?v=8/);
+});
+
+test('an age error is announced where it belongs', () => {
+  const age = fs.readFileSync(path.join(root, 'demos/age-calculator-app-main/script.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/age-calculator-app-main/index.html'), 'utf8');
+  // A failed calculation wrote its errors into unlabelled
+  // spans beside the fields and left focus on Calculate: a
+  // screen reader heard the results reset to dashes and
+  // nothing about which field was wrong or why. Each error
+  // is described by its field, marked invalid, and focus
+  // lands on the first field that needs fixing.
+  for (const field of ['day', 'month', 'year']) {
+    assert.match(page, new RegExp(`id="${field}"[^>]*aria-describedby="${field}-error"`), field);
+    assert.match(page, new RegExp(`id="${field}-error"`), field);
+  }
+  assert.match(age, /aria-invalid/);
+  assert.match(age, /focusFirstError/);
+  assert.match(page, /script\.js\?v=7/);
 });
