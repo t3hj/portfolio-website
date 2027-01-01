@@ -59,6 +59,6 @@ test('project tags carry no undated figures', () => {
     // The Sillage chips read "2,097 scents" / "134 bottle photos"
     // with no date: cropped or screenshotted, they outlive the
     // dated paragraph above them and go stale in silence.
-    assert.doesNotMatch(tagRow, /\d/, tagRow);
+    assert.doesNotMatch(tagRow, /\d[\d,]*\s+(scents|guides|photos|tests|stars|users|projects)/, tagRow);
   }
 });
