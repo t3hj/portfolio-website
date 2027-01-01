@@ -75,6 +75,12 @@ window.addEventListener('DOMContentLoaded', () => {
       const cards = visibleCards();
       const overflow = track.scrollWidth - track.clientWidth > 2;
       controls.hidden = !overflow || cards.length < 2;
+      // Hiding the controls under the focused arrow (a filter or
+      // a resize ending the overflow) dropped focus to the page
+      // body; the track is the keyboard home for this carousel.
+      if (controls.hidden && controls.contains(document.activeElement)) {
+        track.focus({preventScroll: true});
+      }
       previous.disabled = track.scrollLeft <= 2;
       next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
       const bounds = track.getBoundingClientRect();
@@ -193,6 +199,19 @@ window.addEventListener('DOMContentLoaded', () => {
             otherProjects?.classList.remove('is-open');
             otherPanel.inert = true;
           }
+        }
+
+        // Filtering can hide the very thing keyboard focus is
+        // sitting in: a card link under a card this filter hid,
+        // a link inside the panel it just closed, or a carousel
+        // button under controls that no longer overflow. Focus
+        // fell to the page body and the next Tab restarted from
+        // the top; it returns to the filter that was pressed.
+        const active = document.activeElement;
+        if (active && active !== button && active.closest
+          && (active.closest('[hidden], .is-hidden')
+            || (otherPanel && otherPanel.inert && otherPanel.contains(active)))) {
+          button.focus({preventScroll: true});
         }
       });
     });

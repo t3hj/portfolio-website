@@ -33,7 +33,7 @@ test('first screen carries dated proof, not just adjectives', () => {
 test('carousel position names a card even when none fits whole', () => {
   const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
   assert.match(main, /nearest the centre/);
-  assert.match(html, /scripts\/main\.js\?v=micro-4/);
+  assert.match(html, /scripts\/main\.js\?v=micro-5/);
 });
 
 test('filtering projects announces how many are showing', () => {
@@ -91,4 +91,18 @@ test('guestbook drawing after a mid-stroke clear still counts', () => {
   // the flag false, and the first finger kept drawing a doodle
   // Clear and Download then refused to act on.
   assert.match(guestbook, /pointermove[\s\S]*?hasDrawing = true/);
+});
+
+test('filtering does not strand focus inside a hidden card', () => {
+  const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+  // A keyboard user tabbed to a card link, then pressed a filter
+  // that hid that card (or closed the other-projects panel over
+  // it, or hid the carousel controls under the focused button):
+  // focus fell to the page body and the next Tab restarted from
+  // the top. Focus returns to the filter that was pressed.
+  assert.match(main, /activeElement[\s\S]*?closest\('\[hidden\], \.is-hidden'\)/);
+  assert.match(main, /otherPanel\.inert && otherPanel\.contains\(active\)/);
+  assert.match(main, /button\.focus\(\{preventScroll: true\}\)/);
+  assert.match(main, /controls\.hidden && controls\.contains\(document\.activeElement\)[\s\S]*?track\.focus/);
+  assert.match(html, /scripts\/main\.js\?v=micro-5/);
 });
