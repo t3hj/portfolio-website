@@ -209,7 +209,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   }
   assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
-  assert.match(generatorPage, /portfolio\.js\?v=12/);
+  assert.match(generatorPage, /portfolio\.js\?v=13/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
   assert.match(weatherPage, /app\.js\?v=15/);
 });
@@ -254,7 +254,7 @@ test('downloading the generated portfolio does not strand focus', () => {
   assert.match(generator, /document\.activeElement === button[\s\S]*portfolioName/);
   assert.match(generator, /button\.focus\(\{ preventScroll: true \}\)/);
   assert.match(page, /id="portfolioName"[^>]*tabindex="-1"/);
-  assert.match(page, /portfolio\.js\?v=12/);
+  assert.match(page, /portfolio\.js\?v=13/);
 });
 
 test('added experience and education fields carry real labels', () => {
@@ -265,7 +265,7 @@ test('added experience and education fields carry real labels', () => {
   for (const label of ['Job title', 'Company', 'Duration', 'Description', 'Degree', 'Institution', 'Year']) {
     assert.match(generator, new RegExp(`aria-label="${label}"`), label);
   }
-  assert.match(page, /portfolio\.js\?v=12/);
+  assert.match(page, /portfolio\.js\?v=13/);
 });
 
 test('snake does not hijack browser shortcuts', () => {
@@ -404,7 +404,7 @@ test('a credential in a profile link path stays out of the portfolio', () => {
   assert.equal(safeURL('https://www.linkedin.com/in/tehj?trk=x', 'linkedin.com', true),
     'https://www.linkedin.com/in/tehj');
   assert.equal(safeURL('https://github.com/t3hj', 'github.com'), 'https://github.com/t3hj');
-  assert.match(page, /portfolio\.js\?v=12/);
+  assert.match(page, /portfolio\.js\?v=13/);
 });
 
 test('an underscore does not hide a profile credential either', () => {
@@ -423,7 +423,7 @@ test('an underscore does not hide a profile credential either', () => {
   assert.equal(safeURL('https://github.com/t3hj/security_code/123456', 'github.com'), '');
   assert.equal(safeURL('https://github.com/t3hj/token-ring', 'github.com'),
     'https://github.com/t3hj/token-ring');
-  assert.match(page, /portfolio\.js\?v=12/);
+  assert.match(page, /portfolio\.js\?v=13/);
 });
 
 test('a large conversion is grouped, not scientific', () => {
@@ -488,4 +488,20 @@ test('matching places with the same name can be told apart', () => {
   assert.match(weather, /latitude\.toFixed\(2\)/);
   assert.match(weather, /longitude\.toFixed\(2\)/);
   assert.match(page, /app\.js\?v=15/);
+});
+
+test('a multiline field keeps its words apart', () => {
+  const generator = fs.readFileSync(path.join(root, 'demos/portfolio-generator/portfolio.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
+  // The invisible-mark stripper removed newlines and tabs
+  // outright, so a two-line summary or job description
+  // printed with its lines joined into one word. Line breaks
+  // are spacing, not marks: they become a space, while bidi
+  // overrides still go.
+  const helpers = generator.slice(0, generator.indexOf('/* A field is a line'));
+  const plainText = new Function(`${helpers}; return plainText;`)();
+  assert.equal(plainText('Built the register.\nTaught 500 students.'), 'Built the register. Taught 500 students.');
+  assert.equal(plainText('React\tTypeScript'), 'React TypeScript');
+  assert.equal(plainText('a\u202eb'), 'ab');
+  assert.match(page, /portfolio\.js\?v=13/);
 });
