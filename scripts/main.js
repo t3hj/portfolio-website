@@ -1,5 +1,22 @@
 window.addEventListener('DOMContentLoaded', () => {
 
+  // Setting a live region to the text it already holds
+  // announces nothing: copying the email twice, or pressing
+  // the same filter twice, read as if it had not happened.
+  // The status clears and lands again next frame; a newer
+  // message in between still wins over the pending repeat.
+  const announce = (status, text) => {
+    if (!status) return;
+    if (status.textContent === text && text) {
+      status.textContent = '';
+      requestAnimationFrame(() => {
+        if (status.textContent === '') status.textContent = text;
+      });
+    } else {
+      status.textContent = text;
+    }
+  };
+
   const copyEmail = document.querySelector('[data-copy-email]');
   if (copyEmail && navigator.clipboard?.writeText) {
     copyEmail.hidden = false;
@@ -7,9 +24,9 @@ window.addEventListener('DOMContentLoaded', () => {
       const status = document.querySelector('.copy-status');
       try {
         await navigator.clipboard.writeText('tehjpatel@gmail.com');
-        if (status) status.textContent = 'Email address copied.';
+        announce(status, 'Email address copied.');
       } catch {
-        if (status) status.textContent = 'Please select the email address above to copy it.';
+        announce(status, 'Please select the email address above to copy it.');
       }
     });
   }
@@ -187,11 +204,9 @@ window.addEventListener('DOMContentLoaded', () => {
           if (heading?.classList.contains('project-section-heading')) heading.hidden = !hasMatches;
         });
         const filterStatus = document.querySelector('[data-filter-status]');
-        if (filterStatus) {
-          filterStatus.textContent = filter === 'all'
-            ? ''
-            : `Showing ${shown} of ${projectCards.length} projects.`;
-        }
+        announce(filterStatus, filter === 'all'
+          ? ''
+          : `Showing ${shown} of ${projectCards.length} projects.`);
         refreshCarousel();
         if (otherProjects && otherPanel) {
           otherProjects.hidden = !matchesHiddenPanel;

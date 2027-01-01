@@ -37,7 +37,7 @@ test('first screen carries dated proof, not just adjectives', () => {
 test('carousel position names a card even when none fits whole', () => {
   const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
   assert.match(main, /nearest the centre/);
-  assert.match(html, /scripts\/main\.js\?v=micro-7/);
+  assert.match(html, /scripts\/main\.js\?v=micro-8/);
 });
 
 test('filtering projects announces how many are showing', () => {
@@ -108,7 +108,7 @@ test('filtering does not strand focus inside a hidden card', () => {
   assert.match(main, /otherPanel\.inert && otherPanel\.contains\(active\)/);
   assert.match(main, /button\.focus\(\{preventScroll: true\}\)/);
   assert.match(main, /controls\.hidden && controls\.contains\(document\.activeElement\)[\s\S]*?track\.focus/);
-  assert.match(html, /scripts\/main\.js\?v=micro-7/);
+  assert.match(html, /scripts\/main\.js\?v=micro-8/);
 });
 
 test('a carousel arrow does not disable itself under focus', () => {
@@ -119,7 +119,7 @@ test('a carousel arrow does not disable itself under focus', () => {
   // is the keyboard home for this carousel, as it already is
   // when the controls hide.
   assert.match(main, /previous\.disabled[\s\S]*?document\.activeElement[\s\S]*?track\.focus/);
-  assert.match(html, /scripts\/main\.js\?v=micro-7/);
+  assert.match(html, /scripts\/main\.js\?v=micro-8/);
 });
 
 test('other projects are reachable without JavaScript', () => {
@@ -131,7 +131,7 @@ test('other projects are reachable without JavaScript', () => {
   assert.doesNotMatch(html, /id="otherProjectsPanel"[^>]*\binert\b/);
   assert.match(html, /<noscript><style>[\s\S]*?\.other-projects-panel\s*\{[^}]*visibility:\s*visible/);
   assert.match(main, /setOtherOpen\(false\)/);
-  assert.match(html, /scripts\/main\.js\?v=micro-7/);
+  assert.match(html, /scripts\/main\.js\?v=micro-8/);
 });
 
 test('guestbook buttons do not disable themselves under focus', () => {
@@ -546,4 +546,19 @@ test('a recovery code in a profile link stays out of the portfolio', () => {
   assert.equal(safeURL('https://github.com/t3hj/recovery-road', 'github.com'),
     'https://github.com/t3hj/recovery-road');
   assert.match(page, /portfolio\.js\?v=14/);
+});
+
+test('a repeated status is announced again', () => {
+  const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+  // Copying the email twice, or pressing the same project
+  // filter twice, set the polite live region to the text it
+  // already held: a screen reader announced nothing the
+  // second time, so the second copy (or filter) read as if
+  // it had not happened. The status clears and lands again.
+  assert.match(main, /const announce = \(status, text\)/);
+  assert.match(main, /status\.textContent = ''/);
+  assert.match(main, /requestAnimationFrame/);
+  assert.match(main, /announce\(status, 'Email address copied\.'\)/);
+  assert.match(main, /announce\(filterStatus,/);
+  assert.match(html, /scripts\/main\.js\?v=micro-8/);
 });
