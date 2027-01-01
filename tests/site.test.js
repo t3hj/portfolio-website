@@ -211,7 +211,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
   assert.match(generatorPage, /portfolio\.js\?v=13/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
-  assert.match(weatherPage, /app\.js\?v=15/);
+  assert.match(weatherPage, /app\.js\?v=16/);
 });
 
 test('a busy search does not disable the button under focus', () => {
@@ -228,7 +228,7 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(weather, /busyFocus/);
   assert.match(weather, /\$\('status'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(weatherPage, /id="status"[^>]*tabindex="-1"/);
-  assert.match(weatherPage, /app\.js\?v=15/);
+  assert.match(weatherPage, /app\.js\?v=16/);
   assert.match(currency, /busyFocus/);
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
@@ -350,7 +350,7 @@ test('a blank city is asked for, not searched for', () => {
   // matching locations" — a search result for a place nobody
   // named, instead of asking for the city.
   assert.match(weather, /Enter a city or town first/);
-  assert.match(page, /app\.js\?v=15/);
+  assert.match(page, /app\.js\?v=16/);
 });
 
 test('a minus-zero measurement is not negative either', () => {
@@ -485,9 +485,9 @@ test('matching places with the same name can be told apart', () => {
   // could be for the other one. A duplicated label carries
   // its coordinates; a unique one stays plain.
   assert.match(weather, /labels\.filter\(other=>other===label\)\.length>1/);
-  assert.match(weather, /latitude\.toFixed\(2\)/);
-  assert.match(weather, /longitude\.toFixed\(2\)/);
-  assert.match(page, /app\.js\?v=15/);
+  assert.match(weather, /latitude\.toFixed\(4\)/);
+  assert.match(weather, /longitude\.toFixed\(4\)/);
+  assert.match(page, /app\.js\?v=16/);
 });
 
 test('a multiline field keeps its words apart', () => {
@@ -504,4 +504,18 @@ test('a multiline field keeps its words apart', () => {
   assert.equal(plainText('React\tTypeScript'), 'React TypeScript');
   assert.equal(plainText('a\u202eb'), 'ab');
   assert.match(page, /portfolio\.js\?v=13/);
+});
+
+test('nearby same-named places still differ in the list', () => {
+  const weather = fs.readFileSync(path.join(root, 'demos/weather-app/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
+  // Coordinates at two decimals told same-named places apart
+  // only when they were kilometres apart: two Londons a few
+  // hundred metres apart both printed "(51.50, -0.12)" and
+  // the coin flip the coordinates were meant to end was back.
+  // Four decimals separate places about ten metres apart.
+  assert.match(weather, /latitude\.toFixed\(4\)/);
+  assert.match(weather, /longitude\.toFixed\(4\)/);
+  assert.doesNotMatch(weather, /toFixed\(2\)/);
+  assert.match(page, /app\.js\?v=16/);
 });
