@@ -7,6 +7,8 @@
 .hero-portrait { max-width: 370px; width: 100%; justify-self: end; }
 .portrait-frame { box-shadow: 14px 14px 0 #192a56; }
 .portrait-card { margin-right: 0; }
+.filter-status { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+.filter-status:empty { display: none; }
 .projects-intro { color: var(--muted); max-width: 640px; font-size: 1.05rem; line-height: 1.75; margin: 0 0 30px; }
 .project-grid-featured { gap: 24px; }
 .project-grid-featured .project-card-hero { grid-template-columns: 1.15fr 1fr; gap: 36px; padding: 32px; align-items: center; }

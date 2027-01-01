@@ -149,12 +149,14 @@ window.addEventListener('DOMContentLoaded', () => {
         filterButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
 
         let matchesHiddenPanel = false;
+        let shown = 0;
         projectCards.forEach((card) => {
           const tags = (card.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean);
           const shouldShow = filter === 'all' || tags.includes(filter);
           card.classList.toggle('is-hidden', !shouldShow);
           // Native hidden also wins over the featured/flip card display rules.
           card.hidden = !shouldShow;
+          if (shouldShow) shown += 1;
           if (shouldShow && otherPanel && otherPanel.contains(card)) {
             matchesHiddenPanel = true;
           }
@@ -166,6 +168,12 @@ window.addEventListener('DOMContentLoaded', () => {
           const heading = grid.previousElementSibling;
           if (heading?.classList.contains('project-section-heading')) heading.hidden = !hasMatches;
         });
+        const filterStatus = document.querySelector('[data-filter-status]');
+        if (filterStatus) {
+          filterStatus.textContent = filter === 'all'
+            ? ''
+            : `Showing ${shown} of ${projectCards.length} projects.`;
+        }
         refreshCarousel();
         if (otherProjects && otherPanel) {
           otherProjects.hidden = !matchesHiddenPanel;

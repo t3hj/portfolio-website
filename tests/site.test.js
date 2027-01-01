@@ -34,5 +34,13 @@ test('first screen carries dated proof, not just adjectives', () => {
 test('carousel position names a card even when none fits whole', () => {
   const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
   assert.match(main, /nearest the centre/);
-  assert.match(html, /scripts\/main\.js\?v=micro-3/);
+  assert.match(html, /scripts\/main\.js\?v=micro-4/);
+});
+
+test('filtering projects announces how many are showing', () => {
+  const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+  // Pressing a filter changed the grid in silence: a screen
+  // reader heard the button state and nothing about the result.
+  assert.match(html, /data-filter-status[^>]*aria-live="polite"/);
+  assert.match(main, /Showing \$\{shown\} of \$\{projectCards\.length\} projects/);
 });
