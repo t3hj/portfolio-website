@@ -62,3 +62,15 @@ test('project tags carry no undated figures', () => {
     assert.doesNotMatch(tagRow, /\d[\d,]*\s+(scents|guides|photos|tests|stars|users|projects)/, tagRow);
   }
 });
+
+test('every image reserves its space before it loads', () => {
+  const imgs = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  assert.ok(imgs.length > 0);
+  for (const img of imgs) {
+    // The Sentinel dashboard and the earlier Sillage design had
+    // no width or height: the page reflowed around each when it
+    // arrived, unlike every other screenshot on the page.
+    assert.match(img, /width="\d+"/, img);
+    assert.match(img, /height="\d+"/, img);
+  }
+});
