@@ -37,7 +37,7 @@ test('first screen carries dated proof, not just adjectives', () => {
 test('carousel position names a card even when none fits whole', () => {
   const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
   assert.match(main, /nearest the centre/);
-  assert.match(html, /scripts\/main\.js\?v=micro-8/);
+  assert.match(html, /scripts\/main\.js\?v=micro-9/);
 });
 
 test('filtering projects announces how many are showing', () => {
@@ -108,7 +108,7 @@ test('filtering does not strand focus inside a hidden card', () => {
   assert.match(main, /otherPanel\.inert && otherPanel\.contains\(active\)/);
   assert.match(main, /button\.focus\(\{preventScroll: true\}\)/);
   assert.match(main, /controls\.hidden && controls\.contains\(document\.activeElement\)[\s\S]*?track\.focus/);
-  assert.match(html, /scripts\/main\.js\?v=micro-8/);
+  assert.match(html, /scripts\/main\.js\?v=micro-9/);
 });
 
 test('a carousel arrow does not disable itself under focus', () => {
@@ -119,7 +119,7 @@ test('a carousel arrow does not disable itself under focus', () => {
   // is the keyboard home for this carousel, as it already is
   // when the controls hide.
   assert.match(main, /previous\.disabled[\s\S]*?document\.activeElement[\s\S]*?track\.focus/);
-  assert.match(html, /scripts\/main\.js\?v=micro-8/);
+  assert.match(html, /scripts\/main\.js\?v=micro-9/);
 });
 
 test('other projects are reachable without JavaScript', () => {
@@ -131,7 +131,7 @@ test('other projects are reachable without JavaScript', () => {
   assert.doesNotMatch(html, /id="otherProjectsPanel"[^>]*\binert\b/);
   assert.match(html, /<noscript><style>[\s\S]*?\.other-projects-panel\s*\{[^}]*visibility:\s*visible/);
   assert.match(main, /setOtherOpen\(false\)/);
-  assert.match(html, /scripts\/main\.js\?v=micro-8/);
+  assert.match(html, /scripts\/main\.js\?v=micro-9/);
 });
 
 test('guestbook buttons do not disable themselves under focus', () => {
@@ -560,5 +560,18 @@ test('a repeated status is announced again', () => {
   assert.match(main, /requestAnimationFrame/);
   assert.match(main, /announce\(status, 'Email address copied\.'\)/);
   assert.match(main, /announce\(filterStatus,/);
-  assert.match(html, /scripts\/main\.js\?v=micro-8/);
+  assert.match(html, /scripts\/main\.js\?v=micro-9/);
+});
+
+test('a cleared status does not announce the old message again', () => {
+  const main = fs.readFileSync(path.join(root, 'scripts/main.js'), 'utf8');
+  // Pressing the same filter twice cleared the status to
+  // announce it again next frame; pressing All inside that
+  // frame cleared it for good, but the pending repeat saw
+  // the empty status it expected and put "Showing N of M
+  // projects" back beside the unfiltered grid. A newer
+  // message, empty or not, wins over a pending repeat.
+  assert.match(main, /announceRuns/);
+  assert.match(main, /announceRuns\.get\(status\) === run/);
+  assert.match(html, /scripts\/main\.js\?v=micro-9/);
 });

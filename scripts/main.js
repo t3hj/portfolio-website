@@ -5,12 +5,21 @@ window.addEventListener('DOMContentLoaded', () => {
   // the same filter twice, read as if it had not happened.
   // The status clears and lands again next frame; a newer
   // message in between still wins over the pending repeat.
+  // Empty is a newer message too: pressing All inside that
+  // frame cleared the status for good, but the pending
+  // repeat saw the empty status it expected and put the
+  // old count back beside the unfiltered grid. Each status
+  // carries its own run, so a repeat only lands if nothing
+  // newer has been announced on that status since.
+  const announceRuns = new WeakMap();
   const announce = (status, text) => {
     if (!status) return;
+    const run = (announceRuns.get(status) || 0) + 1;
+    announceRuns.set(status, run);
     if (status.textContent === text && text) {
       status.textContent = '';
       requestAnimationFrame(() => {
-        if (status.textContent === '') status.textContent = text;
+        if (announceRuns.get(status) === run) status.textContent = text;
       });
     } else {
       status.textContent = text;
