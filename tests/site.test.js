@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+test('local references exist and carry no raw spaces', () => {
+  const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  for (const ref of refs) {
+    assert.ok(!ref.includes(' '), `raw space in reference: ${ref}`);
+    if (/^(https?:|mailto:|#)/.test(ref)) continue;
+    const local = decodeURIComponent(ref.split(/[?#]/)[0]);
+    if (local) assert.ok(fs.existsSync(path.join(root, local)), `missing: ${ref}`);
+  }
+});
+
+test('headline claims stay the checked ones', () => {
+  assert.match(html, /12 merged upstream pull requests/);
+  assert.doesNotMatch(html, /12\+/);
+  assert.match(html, /2,097 scents and 587 guides \(31 Dec 2026\)/);
+  assert.match(html, /134 bottle photos/);
+  assert.match(html, /Staff-only — no public link/);
+  assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
+});

@@ -33,6 +33,12 @@ Open `http://localhost:4173`. On Windows, use `python` instead of `python3` if n
 A local HTTP server supports demo assets and fetch requests more reliably than
 opening HTML with a `file:` URL.
 
+## Checks
+
+```sh
+node --test tests/site.test.js
+```
+
 ## Structure
 
 | Path | Purpose |
