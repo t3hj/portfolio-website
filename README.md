@@ -50,7 +50,7 @@ node --test tests/site.test.js
 | `guestbook.html` | Doodle guestbook; entries are submitted through GitHub and moderated |
 | `assets/projects/` | Project captures, provenance notes and screenshot manifest |
 | `demos/` | Browser demos; see the attribution and adaptation notes there |
-| `Tehj_Patel_CV.pdf` | Public CV download |
+| `Tehj_Patel_CV.pdf` | Public CV download (Dec 2026) — needs regenerating against the checked claims before it is sent again; do not send it as current |
 
 ## Review before publishing
 

@@ -965,3 +965,13 @@ test('the screenshot notes do not call a stale capture current', () => {
   assert.match(notes, /2,098 scents[^.]*predates the dated copy/);
   assert.match(notes, /retake is owed/);
 });
+
+test('the CV download carries its regeneration flag', () => {
+  // The Dec 2026 CV PDF predates the checked claims and needs
+  // regenerating; the repo said only "check the CV download", so
+  // nothing stopped it being sent as current. Flag only here:
+  // regenerating it is a separate, owner-checked step.
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.match(readme, /Tehj_Patel_CV\.pdf[^|]*needs regenerating/);
+  assert.match(readme, /do not send it as current/);
+});
