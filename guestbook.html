@@ -82,7 +82,16 @@
       ctx.fillStyle = ctx.strokeStyle;
       ctx.fill();
     });
-    canvas.addEventListener('pointermove', e => { if (!drawing || e.pointerId !== activePointer) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+    canvas.addEventListener('pointermove', e => {
+      if (!drawing || e.pointerId !== activePointer) return;
+      // Clearing or undoing with a second finger mid-stroke set
+      // the flag false while this finger kept drawing: the
+      // resumed doodle sat on the canvas with Clear and Download
+      // disabled. It counts again from the first resumed move,
+      // with its own undo snapshot of the blank it resumed from.
+      if (!hasDrawing) { snapshot(); hasDrawing = true; syncButtons(); }
+      const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
+    });
     const endStroke = e => { if (e.pointerId === activePointer) { drawing = false; activePointer = null; } };
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);

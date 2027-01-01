@@ -84,3 +84,11 @@ test('guestbook clear and download need a doodle first', () => {
   assert.match(guestbook, /id="downloadDoodle" disabled/);
   assert.match(guestbook, /hasDrawing/);
 });
+
+test('guestbook drawing after a mid-stroke clear still counts', () => {
+  const guestbook = fs.readFileSync(path.join(root, 'guestbook.html'), 'utf8');
+  // Clearing (or undoing) with a second finger mid-stroke set
+  // the flag false, and the first finger kept drawing a doodle
+  // Clear and Download then refused to act on.
+  assert.match(guestbook, /pointermove[\s\S]*?hasDrawing = true/);
+});
