@@ -209,7 +209,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   }
   assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
-  assert.match(generatorPage, /portfolio\.js\?v=9/);
+  assert.match(generatorPage, /portfolio\.js\?v=10/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
   assert.match(weatherPage, /app\.js\?v=13/);
 });
@@ -254,5 +254,16 @@ test('downloading the generated portfolio does not strand focus', () => {
   assert.match(generator, /document\.activeElement === button[\s\S]*portfolioName/);
   assert.match(generator, /button\.focus\(\{ preventScroll: true \}\)/);
   assert.match(page, /id="portfolioName"[^>]*tabindex="-1"/);
-  assert.match(page, /portfolio\.js\?v=9/);
+  assert.match(page, /portfolio\.js\?v=10/);
+});
+
+test('added experience and education fields carry real labels', () => {
+  const generator = require('node:fs').readFileSync(require('node:path').join(root, 'demos/portfolio-generator/portfolio.js'), 'utf8');
+  const page = require('node:fs').readFileSync(require('node:path').join(root, 'demos/portfolio-generator/index.html'), 'utf8');
+  // The added rows were placeholder-only: once filled, a screen
+  // reader had no name for any of the seven fields.
+  for (const label of ['Job title', 'Company', 'Duration', 'Description', 'Degree', 'Institution', 'Year']) {
+    assert.match(generator, new RegExp(`aria-label="${label}"`), label);
+  }
+  assert.match(page, /portfolio\.js\?v=10/);
 });

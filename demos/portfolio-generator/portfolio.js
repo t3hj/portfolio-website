@@ -32,10 +32,10 @@ document.getElementById('addExperience').addEventListener('click', function() {
     const experienceList = document.getElementById('experienceList');
     const newExperience = document.createElement('div');
     newExperience.innerHTML = `
-        <input type="text" placeholder="Job Title (e.g., Junior Accountant)">
-        <input type="text" placeholder="Company (e.g., ABC Company, Marseilles, France)">
-        <input type="text" placeholder="Duration (e.g., Jan 2017 – Sept 2019)">
-        <textarea placeholder="Description"></textarea>
+        <input type="text" aria-label="Job title" placeholder="Job Title (e.g., Junior Accountant)">
+        <input type="text" aria-label="Company" placeholder="Company (e.g., ABC Company, Marseilles, France)">
+        <input type="text" aria-label="Duration" placeholder="Duration (e.g., Jan 2017 – Sept 2019)">
+        <textarea aria-label="Description" placeholder="Description"></textarea>
     `;
     experienceList.appendChild(newExperience);
 });
@@ -45,9 +45,9 @@ document.getElementById('addEducation').addEventListener('click', function() {
     const educationList = document.getElementById('educationList');
     const newEducation = document.createElement('div');
     newEducation.innerHTML = `
-        <input type="text" placeholder="Degree (e.g., Degree in Accounting and Finance)">
-        <input type="text" placeholder="Institution (e.g., University of Bordeaux, France)">
-        <input type="text" placeholder="Year (e.g., Sept 2014 – June 2017)">
+        <input type="text" aria-label="Degree" placeholder="Degree (e.g., Degree in Accounting and Finance)">
+        <input type="text" aria-label="Institution" placeholder="Institution (e.g., University of Bordeaux, France)">
+        <input type="text" aria-label="Year" placeholder="Year (e.g., Sept 2014 – June 2017)">
     `;
     educationList.appendChild(newEducation);
 });
