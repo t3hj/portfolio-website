@@ -19,11 +19,11 @@ test('local references exist and carry no raw spaces', () => {
 test('headline claims stay the checked ones', () => {
   assert.match(html, /12 merged upstream pull requests/);
   assert.doesNotMatch(html, /12\+/);
-  // 587 is the page count, not the guide count: the guides
+  // 599 is the page count, not the guide count: the guides
   // themselves number fewer, and the copy must not promote
   // pages into guides.
-  assert.match(html, /2,097 scents across 192 brands, 558 guides on 587 pages and 134 verified bottle photos \(31 Dec 2026\)/);
-  assert.doesNotMatch(html, /587 guides/);
+  assert.match(html, /2,097 scents across 192 brands, 560 guides on 599 pages and 134 verified bottle photos \(1 Jan 2027\)/);
+  assert.doesNotMatch(html, /599 guides|558 guides/);
   assert.match(html, /Staff-only — no public link/);
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
 });
@@ -923,7 +923,7 @@ test('a lock pin or order reference segment stays out of the generated portfolio
 
 test('the Sillage capture does not outclaim the dated copy', () => {
   // The 18 Dec capture shows 2,098 in its pixels beside copy
-  // dated 31 Dec saying 2,097: captioned only with the capture
+  // dated 1 Jan saying 2,097: captioned only with the capture
   // date, the screenshot silently disagreed with the paragraph
   // above it. Until it is retaken, the caption says so.
   assert.match(html, /Fragrance Explorer · captured 18 Dec 2026 · catalogue count in the capture predates the dated copy above/);
@@ -949,11 +949,11 @@ test('every indexable page names its own canonical address', () => {
 });
 
 test('the README counts match the dated copy on the page', () => {
-  // The README promoted 587 pages into guide pages and dropped
+  // The README promoted 599 pages into guide pages and dropped
   // the brand count the catalogue claim rests on.
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.match(readme, /2,097 scents across 192 brands, 558 guides on 587 pages and 134 bottle photos \(31 Dec 2026\)/);
-  assert.doesNotMatch(readme, /587 guide|135 bottle/);
+  assert.match(readme, /2,097 scents across 192 brands, 560 guides on 599 pages and 134 bottle photos \(1 Jan 2027\)/);
+  assert.doesNotMatch(readme, /599 guide|558 guides|135 bottle/);
 });
 
 test('the screenshot notes do not call a stale capture current', () => {
