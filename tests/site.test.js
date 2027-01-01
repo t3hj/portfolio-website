@@ -972,6 +972,6 @@ test('the CV download carries its regeneration flag', () => {
   // nothing stopped it being sent as current. Flag only here:
   // regenerating it is a separate, owner-checked step.
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-  assert.match(readme, /Tehj_Patel_CV\.pdf[^|]*needs regenerating/);
+  assert.match(readme, /Tehj_Patel_CV\.pdf[^\n]*needs regenerating/);
   assert.match(readme, /do not send it as current/);
 });
