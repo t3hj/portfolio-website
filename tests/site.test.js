@@ -180,7 +180,7 @@ test('game over does not disable Pause under focus', () => {
   // instead of landing on Start / restart.
   assert.match(snake, /document\.activeElement===byId\('pause'\)/);
   assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a mistyped address lands on a page with a way back', () => {
@@ -275,7 +275,7 @@ test('snake does not hijack browser shortcuts', () => {
   // Ctrl+P paused the game and swallowed the print shortcut,
   // and Alt+Arrow steered instead of navigating.
   assert.match(snake, /event\.ctrlKey\|\|event\.metaKey\|\|event\.altKey/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a conversion too small to represent is not printed as zero', () => {
@@ -307,7 +307,7 @@ test('holding P does not flicker snake pause on and off', () => {
   // P was held: the game flickered paused/running and where it
   // landed depended on the exact moment the key came up.
   assert.match(snake, /event\.key\.toLowerCase\(\)==='p'&&running&&!event\.repeat/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a three-digit year is not a four-digit year', () => {
@@ -317,7 +317,7 @@ test('a three-digit year is not a four-digit year', () => {
   // and "100" — three digits, the same ambiguity a digit
   // longer — were accepted and aged a thousand years.
   assert.match(age, /year < 1000/);
-  assert.match(page, /script\.js\?v=8/);
+  assert.match(page, /script\.js\?v=9/);
 });
 
 test('losing pointer capture ends the guestbook stroke', () => {
@@ -374,7 +374,7 @@ test('the snake cannot be coloured into the board', () => {
   // the default green, and says so.
   assert.match(snake, /too close to the board/);
   assert.match(snake, /headColor\(\)/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('the snake head cannot match the food or its body', () => {
@@ -386,7 +386,7 @@ test('the snake head cannot match the food or its body', () => {
   // indistinguishable from what it was chasing or trailing.
   assert.match(snake, /#5aa9ff/);
   assert.match(snake, /too close to the board, food or body/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a credential in a profile link path stays out of the portfolio', () => {
@@ -459,7 +459,7 @@ test('an age error is announced where it belongs', () => {
   }
   assert.match(age, /aria-invalid/);
   assert.match(age, /focusFirstError/);
-  assert.match(page, /script\.js\?v=8/);
+  assert.match(page, /script\.js\?v=9/);
 });
 
 test('an age result is announced once, not counted aloud', () => {
@@ -473,7 +473,7 @@ test('an age result is announced once, not counted aloud', () => {
   assert.match(page, /id="age-status"[^>]*role="status"/);
   assert.match(age, /age-status/);
   assert.match(age, /Age: /);
-  assert.match(page, /script\.js\?v=8/);
+  assert.match(page, /script\.js\?v=9/);
 });
 
 test('matching places with the same name can be told apart', () => {
@@ -585,7 +585,7 @@ test('snake steering straight does not eat the next turn', () => {
   // and the snake carried on into the wall. Steering
   // straight is not a turn and must not spend the lock.
   assert.match(snake, /next\.x===direction\.x&&next\.y===direction\.y/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a good snake colour retires the colour warning', () => {
@@ -597,7 +597,7 @@ test('a good snake colour retires the colour warning', () => {
   // the snake stays green beside a head that no longer was.
   assert.match(snake, /colourWarning/);
   assert.match(snake, /status\.textContent===colourWarning/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a bare recovery segment in a profile link stays out of the portfolio', () => {
@@ -689,7 +689,7 @@ test('the snake colour warning does not eat the game over', () => {
   assert.match(snake, /statusBeforeWarning/);
   assert.match(snake, /statusBeforeWarning=status\.textContent/);
   assert.match(snake, /status\.textContent=statusBeforeWarning/);
-  assert.match(page, /app\.js\?v=12/);
+  assert.match(page, /app\.js\?v=13/);
 });
 
 test('a security key segment in a profile link stays out of the portfolio', () => {
@@ -853,4 +853,29 @@ test('a plural or bare invite segment stays out of the generated portfolio', () 
   assert.equal(safeURL('https://github.com/t3hj/games', 'github.com'),
     'https://github.com/t3hj/games');
   assert.match(page, /portfolio\.js\?v=19/);
+});
+
+test('the age and snake demos say it again', () => {
+  // Calculating the same age twice, or restarting snake
+  // while it was already running, set the status live
+  // region to the text it already held, announcing
+  // nothing the second time — the QR demo's bug, in the
+  // two demos beside it that never got the fix. The
+  // status clears and lands again.
+  const age = fs.readFileSync(
+    path.join(root, 'demos/age-calculator-app-main/script.js'), 'utf8');
+  const agePage = fs.readFileSync(
+    path.join(root, 'demos/age-calculator-app-main/index.html'), 'utf8');
+  assert.match(age, /function say\(text\)/);
+  assert.match(age, /statusEl\.textContent === text/);
+  assert.match(age, /requestAnimationFrame/);
+  assert.match(agePage, /script\.js\?v=9/);
+  const snake = fs.readFileSync(
+    path.join(root, 'demos/SnakeGame/app.js'), 'utf8');
+  const snakePage = fs.readFileSync(
+    path.join(root, 'demos/SnakeGame/index.html'), 'utf8');
+  assert.match(snake, /function say\(text\)/);
+  assert.match(snake, /\.textContent===text/);
+  assert.match(snake, /requestAnimationFrame/);
+  assert.match(snakePage, /app\.js\?v=13/);
 });

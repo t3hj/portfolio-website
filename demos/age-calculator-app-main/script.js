@@ -72,8 +72,28 @@
   // counting left the first run's frames landing after the second
   // had finished, printing an age nobody asked for.
   let animationRun = 0;
+  // Calculating the same age twice set the status live
+  // region to the text it already held, announcing
+  // nothing the second time. It clears and lands again
+  // next frame; a newer message (or retiring the result)
+  // in between still wins over the pending repeat.
+  let sayRun = 0;
+  function say(text){
+    if(!statusEl) return;
+    if(statusEl.textContent === text && text){
+      const run = ++sayRun;
+      statusEl.textContent = '';
+      requestAnimationFrame(() => {
+        if(sayRun === run) statusEl.textContent = text;
+      });
+    } else {
+      sayRun += 1;
+      statusEl.textContent = text;
+    }
+  }
   function retireResult(){
     animationRun += 1;
+    sayRun += 1;
     if(statusEl) statusEl.textContent = '';
     yearsEl.textContent = '--';
     monthsEl.textContent = '--';
@@ -152,8 +172,8 @@
     // announced once, in words, beside the animation.
     if(statusEl){
       const part = (value, unit) => value + ' ' + unit + (value === 1 ? '' : 's');
-      statusEl.textContent = 'Age: ' + part(age.years, 'year') + ', '
-        + part(age.months, 'month') + ', ' + part(age.days, 'day') + '.';
+      say('Age: ' + part(age.years, 'year') + ', '
+        + part(age.months, 'month') + ', ' + part(age.days, 'day') + '.');
     }
 
     // animate from current displayed values (if numeric) else from 0
