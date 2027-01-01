@@ -2,12 +2,15 @@ function escapeHTML(value) { return String(value).replace(/[&<>"']/g, character 
 // Escaping stops markup, not reordering: a bidi override or
 // zero-width mark in a field printed the generated portfolio in an
 // order its author never wrote. The marks go, as in the other demos.
-const INVISIBLE = /[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}]/gu;
+const INVISIBLE = /[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu;
 function plainText(value) { return String(value).replace(INVISIBLE, ''); }
 // A profile link's query and fragment never ride into the generated
 // portfolio: ?trk= tracking and #access_token= tokens printed beside
 // the name in a PDF meant to be sent to employers.
-function safeURL(value, host) { try { const raw = String(value).trim(); const url = new URL(raw); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; const decoded = decodeURIComponent(raw); if(!(['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && hostOk && plainText(decoded) === decoded)) return ''; url.search = ''; url.hash = ''; return escapeHTML(url.href); } catch { return ''; } }
+function safeURL(value, host) { try { const raw = String(value).trim(); const url = new URL(raw); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; const decoded = decodeURIComponent(raw); /* https on the standard port only: an http or :8443 profile
+link printed in a PDF for employers is a downgrade or a
+different service wearing the right host name. */
+if(!(url.protocol === 'https:' && !url.port && !url.username && !url.password && hostOk && plainText(decoded) === decoded)) return ''; url.search = ''; url.hash = ''; return escapeHTML(url.href); } catch { return ''; } }
 function cleanField(id) { return escapeHTML(plainText(document.getElementById(id).value).trim()); }
 let portfolioGeneration = 0;
 // The generated preview is a snapshot of the form at Generate time.
@@ -72,8 +75,10 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
         .map(edu => entryBox(Array.from(edu.children).map(child => child.value), ['Institution', 'Year']))
         .join('');
 
-    if (profileImage && (!profileImage.type.startsWith('image/') || profileImage.size > 5 * 1024 * 1024)) {
-        alert('Choose an image smaller than 5 MB.');
+    // Raster only: an SVG is a document, not a photo, and it rode
+    // into the generated portfolio (and its PDF) as one.
+    if (profileImage && (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(profileImage.type) || profileImage.size > 5 * 1024 * 1024)) {
+        alert('Choose a PNG, JPEG, WebP or GIF image smaller than 5 MB.');
         return;
     }
     const reader = new FileReader();
