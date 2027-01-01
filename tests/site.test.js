@@ -209,7 +209,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   }
   assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
-  assert.match(generatorPage, /portfolio\.js\?v=11/);
+  assert.match(generatorPage, /portfolio\.js\?v=12/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
   assert.match(weatherPage, /app\.js\?v=14/);
 });
@@ -254,7 +254,7 @@ test('downloading the generated portfolio does not strand focus', () => {
   assert.match(generator, /document\.activeElement === button[\s\S]*portfolioName/);
   assert.match(generator, /button\.focus\(\{ preventScroll: true \}\)/);
   assert.match(page, /id="portfolioName"[^>]*tabindex="-1"/);
-  assert.match(page, /portfolio\.js\?v=11/);
+  assert.match(page, /portfolio\.js\?v=12/);
 });
 
 test('added experience and education fields carry real labels', () => {
@@ -265,7 +265,7 @@ test('added experience and education fields carry real labels', () => {
   for (const label of ['Job title', 'Company', 'Duration', 'Description', 'Degree', 'Institution', 'Year']) {
     assert.match(generator, new RegExp(`aria-label="${label}"`), label);
   }
-  assert.match(page, /portfolio\.js\?v=11/);
+  assert.match(page, /portfolio\.js\?v=12/);
 });
 
 test('snake does not hijack browser shortcuts', () => {
@@ -404,5 +404,24 @@ test('a credential in a profile link path stays out of the portfolio', () => {
   assert.equal(safeURL('https://www.linkedin.com/in/tehj?trk=x', 'linkedin.com', true),
     'https://www.linkedin.com/in/tehj');
   assert.equal(safeURL('https://github.com/t3hj', 'github.com'), 'https://github.com/t3hj');
-  assert.match(page, /portfolio\.js\?v=11/);
+  assert.match(page, /portfolio\.js\?v=12/);
+});
+
+test('an underscore does not hide a profile credential either', () => {
+  const generator = fs.readFileSync(path.join(root, 'demos/portfolio-generator/portfolio.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
+  // A colon or hyphen gluing the name to its value was
+  // refused, but the same segment glued with an underscore,
+  // dot or tilde printed beside the name, as did a pwd,
+  // session key or security code segment.
+  const helpers = generator.slice(0, generator.indexOf('/* A field is a line'));
+  const safeURL = new Function(`${helpers}; return safeURL;`)();
+  assert.equal(safeURL('https://github.com/t3hj/token_abc123', 'github.com'), '');
+  assert.equal(safeURL('https://github.com/t3hj/token.abc123', 'github.com'), '');
+  assert.equal(safeURL('https://www.linkedin.com/in/tehj/pwd/abc123', 'linkedin.com', true), '');
+  assert.equal(safeURL('https://github.com/t3hj/session_key/abc123', 'github.com'), '');
+  assert.equal(safeURL('https://github.com/t3hj/security_code/123456', 'github.com'), '');
+  assert.equal(safeURL('https://github.com/t3hj/token-ring', 'github.com'),
+    'https://github.com/t3hj/token-ring');
+  assert.match(page, /portfolio\.js\?v=12/);
 });
