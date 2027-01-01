@@ -102,7 +102,11 @@
 
     if(!(Number.isInteger(day) && day >= 1 && day <= 31)){ setError('day', 'Must be a valid day'); hasError = true; }
     if(!(Number.isInteger(month) && month >=1 && month <=12)){ setError('month', 'Must be a valid month'); hasError = true; }
-    if(!Number.isInteger(year) || year < 100 || year > new Date().getFullYear()){ setError('year', 'Must be in the past'); hasError = true; }
+    // A two-digit year is ambiguous, not future: "99" was refused
+    // as "Must be in the past", sending the reader to fix the
+    // wrong thing.
+    if(!Number.isInteger(year) || year > new Date().getFullYear()){ setError('year', 'Must be in the past'); hasError = true; }
+    else if(year < 100){ setError('year', 'Use a four-digit year'); hasError = true; }
 
     if(hasError){ retireResult(); return; }
 
