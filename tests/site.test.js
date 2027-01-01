@@ -140,3 +140,19 @@ test('guestbook buttons do not disable themselves under focus', () => {
   assert.match(guestbook, /document\.activeElement/);
   assert.match(guestbook, /canvas\.focus\(\{ preventScroll: true \}\)/);
 });
+
+test('github stats label says only what happened', () => {
+  const stats = fs.readFileSync(path.join(root, 'scripts/github-stats.js'), 'utf8');
+  // A fresh fetch claimed "Saved for 15 minutes" before the save
+  // was even attempted, so a browser that refused storage still
+  // promised a cache that did not exist. And saved data shown
+  // after a failed refresh — hours old, refresh just tried —
+  // said it "refreshes on a later visit once it is 15 minutes
+  // old", as if it were still young and unrefreshed.
+  assert.match(stats, /let savedOk = false;/);
+  assert.match(stats, /savedOk = true;/);
+  assert.match(stats, /render\(data, savedOk \? 'fresh-saved' : 'fresh'\);/);
+  assert.match(stats, /render\(cached, 'stale'\);/);
+  assert.match(stats, /Live data could not be loaded just now/);
+  assert.match(html, /scripts\/github-stats\.js\?v=micro-8/);
+});

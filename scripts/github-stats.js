@@ -48,7 +48,7 @@
     return out;
   };
   const timeLabel = (value) => new Date(value).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
-  const render = (data, saved = false) => {
+  const render = (data, mode = 'fresh') => {
     for (const key of ['repos', 'stars', 'forks', 'followers']) {
       section.querySelector('[data-github-' + key + ']').textContent = data[key].toLocaleString();
     }
@@ -79,8 +79,18 @@
       item.textContent = 'Explore my repositories on GitHub.';
       recent.appendChild(item);
     }
-    status.textContent = (saved ? 'Showing saved data from ' : 'Updated ') + timeLabel(data.savedAt)
-      + (saved ? '. It refreshes on a later visit once it is 15 minutes old.' : ' · Saved for 15 minutes.');
+    // The label says only what happened: a fresh fetch is
+    // "saved" only when the save landed, young saved data says
+    // when it refreshes, and old saved data shown after a
+    // failed refresh says the refresh failed instead of
+    // pretending it is still under 15 minutes old.
+    status.textContent = mode === 'fresh' || mode === 'fresh-saved'
+      ? 'Updated ' + timeLabel(data.savedAt)
+        + (mode === 'fresh-saved' ? ' · Saved for 15 minutes.' : '')
+      : 'Showing saved data from ' + timeLabel(data.savedAt)
+        + (mode === 'stale'
+          ? '. Live data could not be loaded just now.'
+          : '. It refreshes on a later visit once it is 15 minutes old.');
     section.setAttribute('aria-busy', 'false');
   };
   const request = async (url, signal) => {
@@ -98,7 +108,7 @@
     if (!valid(cached)) cached = null;
     if (cached && Date.now() - cached.savedAt >= 0 && Date.now() - cached.savedAt < ttl) {
       // Saved minutes ago is not a fresh update: label it as saved.
-      render(cached, true);
+      render(cached, 'saved');
       return;
     }
     section.setAttribute('aria-busy', 'true');
@@ -151,10 +161,11 @@
           }))
       };
       if (!valid(data)) throw new Error('Invalid statistics');
-      render(data);
-      try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch {}
+      let savedOk = false;
+      try { localStorage.setItem(cacheKey, JSON.stringify(data)); savedOk = true; } catch {}
+      render(data, savedOk ? 'fresh-saved' : 'fresh');
     } catch {
-      if (cached) render(cached, true);
+      if (cached) render(cached, 'stale');
       else {
         status.textContent = 'Live stats are temporarily unavailable. View the latest numbers on my GitHub profile.';
         recent.replaceChildren();
