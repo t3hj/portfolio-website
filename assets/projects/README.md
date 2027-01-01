@@ -1,6 +1,6 @@
 # Project screenshots
 
-`sillage-current.jpg` is a viewport capture of the Sillage Fragrance Explorer (https://t3hj.github.io/Sillage/#explore) rendered from the current build on 18 December 2026, with the install banner cropped out. It shows the near-black green, gold and cream interface and 2,098 scents, using public catalogue data without a personal collection or account data.
+`sillage-current.jpg` is a viewport capture of the Sillage Fragrance Explorer (https://t3hj.github.io/Sillage/#explore) captured on 18 December 2026, with the install banner cropped out. It shows the near-black green, gold and cream interface and 2,098 scents, which predates the dated copy (2,097 scents, 31 Dec 2026) beside it on the page; a retake is owed before the capture can be called current. It uses public catalogue data without a personal collection or account data.
 
 `sillage.png` is the previously supplied image and is retained only as a clearly labelled earlier design in the Sillage card.
 

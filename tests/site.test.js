@@ -955,3 +955,13 @@ test('the README counts match the dated copy on the page', () => {
   assert.match(readme, /2,097 scents across 192 brands, 558 guides on 587 pages and 134 bottle photos \(31 Dec 2026\)/);
   assert.doesNotMatch(readme, /587 guide|135 bottle/);
 });
+
+test('the screenshot notes do not call a stale capture current', () => {
+  // The page caption admits the 18 Dec capture predates the dated
+  // 2,097 copy, but the provenance notes still called it rendered
+  // from the current build showing 2,098, with no retake owed.
+  const notes = fs.readFileSync(path.join(root, 'assets/projects/README.md'), 'utf8');
+  assert.doesNotMatch(notes, /rendered from the current build/);
+  assert.match(notes, /2,098 scents[^.]*predates the dated copy/);
+  assert.match(notes, /retake is owed/);
+});
