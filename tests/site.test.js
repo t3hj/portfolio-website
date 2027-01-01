@@ -209,7 +209,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   }
   assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
-  assert.match(generatorPage, /portfolio\.js\?v=15/);
+  assert.match(generatorPage, /portfolio\.js\?v=16/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
   assert.match(weatherPage, /app\.js\?v=16/);
 });
@@ -254,7 +254,7 @@ test('downloading the generated portfolio does not strand focus', () => {
   assert.match(generator, /document\.activeElement === button[\s\S]*portfolioName/);
   assert.match(generator, /button\.focus\(\{ preventScroll: true \}\)/);
   assert.match(page, /id="portfolioName"[^>]*tabindex="-1"/);
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
 });
 
 test('added experience and education fields carry real labels', () => {
@@ -265,7 +265,7 @@ test('added experience and education fields carry real labels', () => {
   for (const label of ['Job title', 'Company', 'Duration', 'Description', 'Degree', 'Institution', 'Year']) {
     assert.match(generator, new RegExp(`aria-label="${label}"`), label);
   }
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
 });
 
 test('snake does not hijack browser shortcuts', () => {
@@ -404,7 +404,7 @@ test('a credential in a profile link path stays out of the portfolio', () => {
   assert.equal(safeURL('https://www.linkedin.com/in/tehj?trk=x', 'linkedin.com', true),
     'https://www.linkedin.com/in/tehj');
   assert.equal(safeURL('https://github.com/t3hj', 'github.com'), 'https://github.com/t3hj');
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
 });
 
 test('an underscore does not hide a profile credential either', () => {
@@ -423,7 +423,7 @@ test('an underscore does not hide a profile credential either', () => {
   assert.equal(safeURL('https://github.com/t3hj/security_code/123456', 'github.com'), '');
   assert.equal(safeURL('https://github.com/t3hj/token-ring', 'github.com'),
     'https://github.com/t3hj/token-ring');
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
 });
 
 test('a large conversion is grouped, not scientific', () => {
@@ -503,7 +503,7 @@ test('a multiline field keeps its words apart', () => {
   assert.equal(plainText('Built the register.\nTaught 500 students.'), 'Built the register. Taught 500 students.');
   assert.equal(plainText('React\tTypeScript'), 'React TypeScript');
   assert.equal(plainText('a\u202eb'), 'ab');
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
 });
 
 test('nearby same-named places still differ in the list', () => {
@@ -545,7 +545,7 @@ test('a recovery code in a profile link stays out of the portfolio', () => {
   }
   assert.equal(safeURL('https://github.com/t3hj/recovery-road', 'github.com'),
     'https://github.com/t3hj/recovery-road');
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
 });
 
 test('a repeated status is announced again', () => {
@@ -633,5 +633,46 @@ test('a bare recovery segment in a profile link stays out of the portfolio', () 
   }
   assert.equal(safeURL('https://github.com/t3hj/recovery-road', 'github.com'),
     'https://github.com/t3hj/recovery-road');
-  assert.match(page, /portfolio\.js\?v=15/);
+  assert.match(page, /portfolio\.js\?v=16/);
+});
+
+test('an otp code segment in a profile link stays out of the portfolio', () => {
+  const generator = fs.readFileSync(path.join(root, 'demos/portfolio-generator/portfolio.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
+  // A recovery-code segment was refused, but the same
+  // credential named an otp, pin, reset, mfa, activation,
+  // door, gate, alarm or entry code, a seed, recovery or
+  // backup phrase or mnemonic, an activation, licence,
+  // license, product, ssh or encryption key, or a sign-in
+  // link printed beside the name in a portfolio meant to
+  // be sent to employers.
+  const helpers = generator.slice(0, generator.indexOf('/* A field is a line'));
+  const safeURL = new Function(`${helpers}; return safeURL;`)();
+  for (const url of [
+    'https://github.com/t3hj/otp-code/482913',
+    'https://github.com/t3hj/pin-code/482913',
+    'https://github.com/t3hj/reset-code/482913',
+    'https://github.com/t3hj/mfa-code/482913',
+    'https://github.com/t3hj/activation-code/482913',
+    'https://github.com/t3hj/door-code/482913',
+    'https://github.com/t3hj/gate-code/482913',
+    'https://github.com/t3hj/alarm-code/482913',
+    'https://github.com/t3hj/entry-code/482913',
+    'https://github.com/t3hj/seed-phrase/alpha-bravo',
+    'https://github.com/t3hj/recovery-phrase/alpha-bravo',
+    'https://github.com/t3hj/backup-phrase/alpha-bravo',
+    'https://github.com/t3hj/mnemonic/alpha-bravo',
+    'https://github.com/t3hj/activation-key/abc123',
+    'https://github.com/t3hj/licence-key/abc123',
+    'https://github.com/t3hj/license-key/abc123',
+    'https://github.com/t3hj/product-key/abc123',
+    'https://github.com/t3hj/ssh-key/abc123',
+    'https://github.com/t3hj/encryption-key/abc123',
+    'https://github.com/t3hj/sign-in-link/abc123',
+  ]) {
+    assert.equal(safeURL(url, 'github.com'), '', url);
+  }
+  assert.equal(safeURL('https://github.com/t3hj/doorway', 'github.com'),
+    'https://github.com/t3hj/doorway');
+  assert.match(page, /portfolio\.js\?v=16/);
 });
