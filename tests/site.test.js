@@ -287,7 +287,7 @@ test('a conversion too small to represent is not printed as zero', () => {
   // 5e-324 metres "equals" 0 kilometres.
   assert.match(unit, /converted===0&&Number\(value\)!==0&&byId\('category'\)\.value!=='Temperature'/);
   assert.match(unit, /Result is too small/);
-  assert.match(page, /app\.js\?v=8/);
+  assert.match(page, /app\.js\?v=9/);
 });
 
 test('a minus-zero amount is not negative money', () => {
@@ -361,7 +361,7 @@ test('a minus-zero measurement is not negative either', () => {
   // -0 Kilometers", a length below nothing. Zero formats as
   // zero on both sides of the equality.
   assert.match(unit, /const fmt=n=>\{n=n===0\?0:n;/);
-  assert.match(page, /app\.js\?v=8/);
+  assert.match(page, /app\.js\?v=9/);
 });
 
 test('the snake cannot be coloured into the board', () => {
@@ -435,13 +435,13 @@ test('a large conversion is grouped, not scientific', () => {
   // and a tiny result kept its precision padding
   // ("0.000999900000000"). Both sides read as measurements.
   const fmtStart = unit.indexOf('const fmt=');
-  const fmt = new Function(`${unit.slice(fmtStart, unit.indexOf(';byId', fmtStart))}; return fmt;`)();
+  const fmt = new Function(`${unit.slice(fmtStart, unit.indexOf(';say(', fmtStart))}; return fmt;`)();
   assert.equal(fmt(1e15), (1e15).toLocaleString(undefined, { maximumSignificantDigits: 12 }));
   assert.ok(!fmt(1e15).includes('e+'));
   assert.equal(fmt(0.0009999), '0.0009999');
   assert.equal(fmt(5e-7), '5e-7');
   assert.equal(fmt(1000000), (1000000).toLocaleString(undefined, { maximumSignificantDigits: 12 }));
-  assert.match(page, /app\.js\?v=8/);
+  assert.match(page, /app\.js\?v=9/);
 });
 
 test('an age error is announced where it belongs', () => {
@@ -778,4 +778,21 @@ test('a spendable code segment stays out of the generated portfolio', () => {
   assert.equal(safeURL('https://github.com/t3hj/doorway', 'github.com'),
     'https://github.com/t3hj/doorway');
   assert.match(page, /portfolio\.js\?v=18/);
+});
+
+test('the password and unit demos say it again', () => {
+  // Generating a second password, copying it twice, or
+  // converting the same value twice set the status/result
+  // live region to the text it already held, announcing
+  // nothing the second time — the QR demo's bug, in the
+  // demos beside it. The status clears and lands again.
+  for (const [demo, version] of [['password-generator', 4],
+    ['unit-converter', 9]]) {
+    const app = fs.readFileSync(path.join(root, `demos/${demo}/app.js`), 'utf8');
+    const page = fs.readFileSync(path.join(root, `demos/${demo}/index.html`), 'utf8');
+    assert.match(app, /function say\(text\)/, demo);
+    assert.match(app, /\.textContent===text/, demo);
+    assert.match(app, /requestAnimationFrame/, demo);
+    assert.match(page, new RegExp(`app\\.js\\?v=${version}`), demo);
+  }
 });
