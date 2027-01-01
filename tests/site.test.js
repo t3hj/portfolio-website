@@ -182,3 +182,12 @@ test('game over does not disable Pause under focus', () => {
   assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(page, /app\.js\?v=5/);
 });
+
+test('a mistyped address lands on a page with a way back', () => {
+  // Without a 404 page a mistyped demo link stranded the
+  // visitor on the host's generic error with no route home.
+  // Links are absolute: the page is served at any depth.
+  const page = fs.readFileSync(path.join(root, '404.html'), 'utf8');
+  assert.match(page, /href="\/portfolio-website\/"/);
+  assert.match(page, /noindex/);
+});
