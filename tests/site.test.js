@@ -22,7 +22,7 @@ test('headline claims stay the checked ones', () => {
   // 587 is the page count, not the guide count: the guides
   // themselves number fewer, and the copy must not promote
   // pages into guides.
-  assert.match(html, /2,097 scents, 558 guides on 587 pages and 134 verified bottle photos \(31 Dec 2026\)/);
+  assert.match(html, /2,097 scents across 192 brands, 558 guides on 587 pages and 134 verified bottle photos \(31 Dec 2026\)/);
   assert.doesNotMatch(html, /587 guides/);
   assert.match(html, /Staff-only — no public link/);
   assert.doesNotMatch(html, /Dot Leader|Menu Scanner/);
