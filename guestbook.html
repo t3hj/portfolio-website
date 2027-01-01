@@ -55,7 +55,22 @@
     // One pointer draws at a time: a second finger landing mid-stroke
     // used to move the pen, so the next move drew a line across the
     // doodle to wherever that finger was.
-    canvas.addEventListener('pointerdown', e => { if (drawing || (e.pointerType === 'mouse' && e.button !== 0)) return; // a right or middle click is not a stroke: it dotted the doodle and pushed an undo snapshot snapshot(); drawing = true; activePointer = e.pointerId; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
+    // A right or middle click is not a stroke: it dotted the
+    // doodle and pushed an undo snapshot. The comment used to sit
+    // mid-line here and swallowed the whole handler after it, so
+    // the canvas never drew at all.
+    canvas.addEventListener('pointerdown', e => {
+      if (drawing || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      snapshot();
+      drawing = true;
+      activePointer = e.pointerId;
+      last = pos(e);
+      canvas.setPointerCapture(e.pointerId);
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.fill();
+    });
     canvas.addEventListener('pointermove', e => { if (!drawing || e.pointerId !== activePointer) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
     const endStroke = e => { if (e.pointerId === activePointer) { drawing = false; activePointer = null; } };
     canvas.addEventListener('pointerup', endStroke);
