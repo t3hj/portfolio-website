@@ -947,3 +947,11 @@ test('every indexable page names its own canonical address', () => {
     assert.equal(found[0][1], url, `${file}: canonical is itself`);
   }
 });
+
+test('the README counts match the dated copy on the page', () => {
+  // The README promoted 587 pages into guide pages and dropped
+  // the brand count the catalogue claim rests on.
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.match(readme, /2,097 scents across 192 brands, 558 guides on 587 pages and 134 bottle photos \(31 Dec 2026\)/);
+  assert.doesNotMatch(readme, /587 guide|135 bottle/);
+});
