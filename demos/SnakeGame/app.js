@@ -36,4 +36,9 @@ document.addEventListener('keydown',event=>{if(event.ctrlKey||event.metaKey||eve
    retires with the colour that caused it; any other status
    (paused, game over) is not the warning's to clear. */
 const colourWarning='That colour is too close to the board, food or body, so the snake stays green.';
-byId('color').addEventListener('input',()=>{draw();if(headColor()!==byId('color').value.toLowerCase())byId('status').textContent=colourWarning;else if(byId('status').textContent===colourWarning)byId('status').textContent=running?(paused?'Paused.':'Game in progress.'):'Eat the blue food. Avoid the walls and your tail.';});draw();
+/* The warning borrows the status line: choosing a refused
+   colour after game over replaced the result, and a good
+   colour then restored the opening line instead of it.
+   What was there is handed back when the warning retires. */
+let statusBeforeWarning=null;
+byId('color').addEventListener('input',()=>{draw();const status=byId('status');if(headColor()!==byId('color').value.toLowerCase()){if(status.textContent!==colourWarning)statusBeforeWarning=status.textContent;status.textContent=colourWarning;}else if(status.textContent===colourWarning){status.textContent=statusBeforeWarning??(running?(paused?'Paused.':'Game in progress.'):'Eat the blue food. Avoid the walls and your tail.');statusBeforeWarning=null;}});draw();
