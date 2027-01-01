@@ -928,3 +928,22 @@ test('the Sillage capture does not outclaim the dated copy', () => {
   // above it. Until it is retaken, the caption says so.
   assert.match(html, /Fragrance Explorer · captured 18 Dec 2026 · catalogue count in the capture predates the dated copy above/);
 });
+
+test('every indexable page names its own canonical address', () => {
+  // Home had one; the guestbook and all nine demos were real
+  // indexable pages without one, so a query string, mirror or
+  // index.html spelling could index as a second copy.
+  const base = 'https://t3hj.github.io/portfolio-website/';
+  const pages = [['guestbook.html', `${base}guestbook.html`]];
+  for (const dir of fs.readdirSync(path.join(root, 'demos'))) {
+    const page = path.join(root, 'demos', dir, 'index.html');
+    if (fs.existsSync(page)) pages.push([`demos/${dir}/index.html`, `${base}demos/${dir}/`]);
+  }
+  assert.equal(pages.length, 10);
+  for (const [file, url] of pages) {
+    const page = fs.readFileSync(path.join(root, file), 'utf8');
+    const found = [...page.matchAll(/<link rel="canonical" href="([^"]+)">/g)];
+    assert.equal(found.length, 1, `${file}: one canonical`);
+    assert.equal(found[0][1], url, `${file}: canonical is itself`);
+  }
+});
