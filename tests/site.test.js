@@ -158,7 +158,7 @@ test('github stats label says only what happened', () => {
   assert.match(stats, /render\(data, savedOk \? 'fresh-saved' : 'fresh'\);/);
   assert.match(stats, /render\(cached, 'stale'\);/);
   assert.match(stats, /Live data could not be loaded just now/);
-  assert.match(html, /scripts\/github-stats\.js\?v=micro-9/);
+  assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
 });
 
 test('the winning move does not disable itself under focus', () => {
@@ -207,7 +207,7 @@ test('line separators and C1 controls are invisible marks too', () => {
     assert.match(source, /\\u007f-\\u009f/);
     assert.match(source, /\\u2028\\u2029/);
   }
-  assert.match(html, /scripts\/github-stats\.js\?v=micro-9/);
+  assert.match(html, /scripts\/github-stats\.js\?v=micro-10/);
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
   assert.match(generatorPage, /portfolio\.js\?v=8/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
@@ -233,4 +233,15 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
   assert.match(currencyPage, /app\.js\?v=8/);
+});
+
+test('stars and forks do not borrow upstream numbers', () => {
+  const stats = require('node:fs').readFileSync(require('node:path').join(root, 'scripts/github-stats.js'), 'utf8');
+  // The totals summed every owned repository, forks included, so
+  // stars and forks earned by an upstream project printed as
+  // this account's. The cache key moved with the meaning.
+  assert.match(stats, /repos\.filter\(repo => !repo\.fork\)[\s\S]*stargazers_count/);
+  assert.match(stats, /repos\.filter\(repo => !repo\.fork\)[\s\S]*forks_count/);
+  assert.match(stats, /portfolio:github:t3hj:v2/);
+  assert.match(html, /stars and forks count original repositories only/);
 });

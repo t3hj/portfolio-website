@@ -4,7 +4,7 @@
   if (!section) return;
   const status = section.querySelector('[data-github-status]');
   const recent = section.querySelector('[data-github-recent]');
-  const cacheKey = 'portfolio:github:t3hj:v1';
+  const cacheKey = 'portfolio:github:t3hj:v2';
   const ttl = 15 * 60 * 1000;
   // Cached data is untrusted input on the next visit: a future
   // savedAt would render as fresh forever, and a repo name like
@@ -141,8 +141,13 @@
         savedAt: Date.now(),
         repos: user.public_repos,
         followers: user.followers,
-        stars: repos.reduce((sum, repo) => sum + repo.stargazers_count, 0),
-        forks: repos.reduce((sum, repo) => sum + repo.forks_count, 0),
+        // Stars and forks on a forked repository belong to the
+        // upstream project, not to this account's work: summing
+        // every owned repo printed them as stars received here.
+        stars: repos.filter(repo => !repo.fork)
+          .reduce((sum, repo) => sum + repo.stargazers_count, 0),
+        forks: repos.filter(repo => !repo.fork)
+          .reduce((sum, repo) => sum + repo.forks_count, 0),
         // One repo whose name the cache shape cannot carry must
         // not blank every statistic, the same reason descriptions
         // are trimmed below instead of failing validation.
