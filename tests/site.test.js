@@ -167,3 +167,14 @@ test('the winning move does not disable itself under focus', () => {
   assert.match(rps, /byId\('restart'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(page, /app\.js\?v=9/);
 });
+
+test('game over does not disable Pause under focus', () => {
+  const snake = fs.readFileSync(path.join(root, 'demos/SnakeGame/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/SnakeGame/index.html'), 'utf8');
+  // Dying with keyboard focus on Pause disabled the very button
+  // focus was sitting on, and focus fell to the page body
+  // instead of landing on Start / restart.
+  assert.match(snake, /document\.activeElement===byId\('pause'\)/);
+  assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
+  assert.match(page, /app\.js\?v=5/);
+});

@@ -4,7 +4,7 @@ function draw(){ctx.fillStyle='#192a56';ctx.fillRect(0,0,400,400);ctx.fillStyle=
 function spawn(){const free=[];for(let y=0;y<20;y++)for(let x=0;x<20;x++)if(!snake.some(p=>p.x===x&&p.y===y))free.push({x,y});return free.length?free[Math.floor(Math.random()*free.length)]:null;}
 function finish(message){running=false;paused=false;clearInterval(timer);byId('pause').disabled=true;/* A game that ends while paused left the button reading
 "Resume" beside "Game over" — a control for a game that is not
-running, announced as one. */byId('pause').textContent='Pause';best=Math.max(best,snake.length-3);try{localStorage.setItem('snake-browser-best',String(best));}catch{}byId('status').textContent=message;draw();}
+running, announced as one. */byId('pause').textContent='Pause';/* Dying with focus on Pause disabled it under that focus; Start / restart is the next move. */if(document.activeElement===byId('pause'))byId('start').focus({preventScroll:true});best=Math.max(best,snake.length-3);try{localStorage.setItem('snake-browser-best',String(best));}catch{}byId('status').textContent=message;draw();}
 function tick(){if(!running||paused)return;direction=pending;locked=false;const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y},eating=head.x===food.x&&head.y===food.y;const body=eating?snake:snake.slice(0,-1);if(head.x<0||head.x>=20||head.y<0||head.y>=20||body.some(p=>p.x===head.x&&p.y===head.y)){finish('Game over. Start again to beat your score.');return;}snake.unshift(head);if(!eating)snake.pop();else{/* Best is beaten the moment the score passes it, not at game
    over: closing the tab mid-run lost a record the board had
    already shown being beaten, and Best sat below Score until
