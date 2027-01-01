@@ -169,7 +169,7 @@ test('the winning move does not disable itself under focus', () => {
   // to the page body instead of landing on New match.
   assert.match(rps, /document\.activeElement/);
   assert.match(rps, /byId\('restart'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('game over does not disable Pause under focus', () => {
@@ -211,7 +211,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
   assert.match(generatorPage, /portfolio\.js\?v=18/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
-  assert.match(weatherPage, /app\.js\?v=16/);
+  assert.match(weatherPage, /app\.js\?v=17/);
 });
 
 test('a busy search does not disable the button under focus', () => {
@@ -228,11 +228,11 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(weather, /busyFocus/);
   assert.match(weather, /\$\('status'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(weatherPage, /id="status"[^>]*tabindex="-1"/);
-  assert.match(weatherPage, /app\.js\?v=16/);
+  assert.match(weatherPage, /app\.js\?v=17/);
   assert.match(currency, /busyFocus/);
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
-  assert.match(currencyPage, /app\.js\?v=10/);
+  assert.match(currencyPage, /app\.js\?v=11/);
 });
 
 test('stars and forks do not borrow upstream numbers', () => {
@@ -297,7 +297,7 @@ test('a minus-zero amount is not negative money', () => {
   // currency formatting printed it as -£0.00: a debt of nothing,
   // and the same-currency line spelled it "-0 GBP = -0 GBP".
   assert.match(currency, /amount===0\?0:amount/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('holding P does not flicker snake pause on and off', () => {
@@ -339,7 +339,7 @@ test('a same-currency conversion is formatted like any other', () => {
   // elsewhere says £1,000,000.00.
   assert.doesNotMatch(currency, /amount\+' '\+from\+' = '\+amount/);
   assert.match(currency, /same currency; no exchange needed/);
-  assert.match(page, /app\.js\?v=10/);
+  assert.match(page, /app\.js\?v=11/);
 });
 
 test('a blank city is asked for, not searched for', () => {
@@ -350,7 +350,7 @@ test('a blank city is asked for, not searched for', () => {
   // matching locations" — a search result for a place nobody
   // named, instead of asking for the city.
   assert.match(weather, /Enter a city or town first/);
-  assert.match(page, /app\.js\?v=16/);
+  assert.match(page, /app\.js\?v=17/);
 });
 
 test('a minus-zero measurement is not negative either', () => {
@@ -487,7 +487,7 @@ test('matching places with the same name can be told apart', () => {
   assert.match(weather, /labels\.filter\(other=>other===label\)\.length>1/);
   assert.match(weather, /latitude\.toFixed\(4\)/);
   assert.match(weather, /longitude\.toFixed\(4\)/);
-  assert.match(page, /app\.js\?v=16/);
+  assert.match(page, /app\.js\?v=17/);
 });
 
 test('a multiline field keeps its words apart', () => {
@@ -517,7 +517,7 @@ test('nearby same-named places still differ in the list', () => {
   assert.match(weather, /latitude\.toFixed\(4\)/);
   assert.match(weather, /longitude\.toFixed\(4\)/);
   assert.doesNotMatch(weather, /toFixed\(2\)/);
-  assert.match(page, /app\.js\?v=16/);
+  assert.match(page, /app\.js\?v=17/);
 });
 
 test('a recovery code in a profile link stays out of the portfolio', () => {
@@ -788,6 +788,24 @@ test('the password and unit demos say it again', () => {
   // demos beside it. The status clears and lands again.
   for (const [demo, version] of [['password-generator', 4],
     ['unit-converter', 9]]) {
+    const app = fs.readFileSync(path.join(root, `demos/${demo}/app.js`), 'utf8');
+    const page = fs.readFileSync(path.join(root, `demos/${demo}/index.html`), 'utf8');
+    assert.match(app, /function say\(text\)/, demo);
+    assert.match(app, /\.textContent===text/, demo);
+    assert.match(app, /requestAnimationFrame/, demo);
+    assert.match(page, new RegExp(`app\\.js\\?v=${version}`), demo);
+  }
+});
+
+test('the currency, weather and rock paper scissors demos say it again', () => {
+  // Converting, searching or playing again set the status
+  // live region to the text it already held — the same
+  // quote, the same error, the same drawn round —
+  // announcing nothing the second time, the QR demo's bug
+  // in the demos beside it. The status clears and lands
+  // again.
+  for (const [demo, version] of [['currency-converter', 11],
+    ['weather-app', 17], ['RockPaperScissorsGUI', 11]]) {
     const app = fs.readFileSync(path.join(root, `demos/${demo}/app.js`), 'utf8');
     const page = fs.readFileSync(path.join(root, `demos/${demo}/index.html`), 'utf8');
     assert.match(app, /function say\(text\)/, demo);
