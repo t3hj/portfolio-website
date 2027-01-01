@@ -4,9 +4,20 @@ function escapeHTML(value) { return String(value).replace(/[&<>"']/g, character 
 // order its author never wrote. The marks go, as in the other demos.
 const INVISIBLE = /[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb\u{e0001}\u{e0020}-\u{e007f}]/gu;
 function plainText(value) { return String(value).replace(INVISIBLE, ''); }
-function safeURL(value, host) { try { const raw = String(value).trim(); const url = new URL(raw); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; const decoded = decodeURIComponent(raw); return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && hostOk && plainText(decoded) === decoded ? escapeHTML(url.href) : ''; } catch { return ''; } }
+// A profile link's query and fragment never ride into the generated
+// portfolio: ?trk= tracking and #access_token= tokens printed beside
+// the name in a PDF meant to be sent to employers.
+function safeURL(value, host) { try { const raw = String(value).trim(); const url = new URL(raw); const hostOk = !host || url.hostname === host || url.hostname === 'www.' + host; const decoded = decodeURIComponent(raw); if(!(['https:', 'http:'].includes(url.protocol) && !url.username && !url.password && hostOk && plainText(decoded) === decoded)) return ''; url.search = ''; url.hash = ''; return escapeHTML(url.href); } catch { return ''; } }
 function cleanField(id) { return escapeHTML(plainText(document.getElementById(id).value).trim()); }
+let portfolioGeneration = 0;
+// The generated preview is a snapshot of the form at Generate time.
+// Editing anything afterwards left Download exporting the old
+// portfolio beside the new entries, so the preview retires.
+function retirePortfolio() { portfolioGeneration += 1; document.getElementById('portfolioDisplay').classList.add('hidden'); }
+document.addEventListener('input', retirePortfolio);
+document.addEventListener('change', retirePortfolio);
 document.getElementById('addExperience').addEventListener('click', function() {
+    retirePortfolio();
     const experienceList = document.getElementById('experienceList');
     const newExperience = document.createElement('div');
     newExperience.innerHTML = `
@@ -19,6 +30,7 @@ document.getElementById('addExperience').addEventListener('click', function() {
 });
 
 document.getElementById('addEducation').addEventListener('click', function() {
+    retirePortfolio();
     const educationList = document.getElementById('educationList');
     const newEducation = document.createElement('div');
     newEducation.innerHTML = `
@@ -30,9 +42,11 @@ document.getElementById('addEducation').addEventListener('click', function() {
 });
 
 document.getElementById('generatePortfolio').addEventListener('click', function() {
+    const generation = ++portfolioGeneration;
     const profileImageInput = document.getElementById('profileImage');
     const profileImage = profileImageInput.files[0];
     const name = cleanField('name');
+    const plainName = plainText(document.getElementById('name').value).trim();
     const role = cleanField('role');
     const phone = cleanField('phone');
     const email = cleanField('email');
@@ -65,6 +79,10 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
     const reader = new FileReader();
     reader.onerror = function() { alert('That profile image could not be read, so nothing was generated. Try another image, or remove it.'); };
     reader.onload = function(e) {
+        // A slower first read must not overwrite a newer generate,
+        // and the name is the one captured with the other fields,
+        // not whatever the box holds when the image finishes.
+        if (generation !== portfolioGeneration) return;
         const portfolioContent = `
             <div class="box personal-info">
                 <div>
@@ -106,7 +124,7 @@ document.getElementById('generatePortfolio').addEventListener('click', function(
 
         document.getElementById('portfolioContent').innerHTML = portfolioContent;
         document.getElementById('portfolioDisplay').classList.remove('hidden');
-        document.getElementById('portfolioName').textContent = plainText(document.getElementById('name').value).trim(); // Ensure the name is set here
+        document.getElementById('portfolioName').textContent = plainName;
     };
 
     if (profileImage) {
