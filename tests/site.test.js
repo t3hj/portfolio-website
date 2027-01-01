@@ -211,7 +211,7 @@ test('line separators and C1 controls are invisible marks too', () => {
   const generatorPage = fs.readFileSync(path.join(root, 'demos/portfolio-generator/index.html'), 'utf8');
   assert.match(generatorPage, /portfolio\.js\?v=10/);
   const weatherPage = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
-  assert.match(weatherPage, /app\.js\?v=13/);
+  assert.match(weatherPage, /app\.js\?v=14/);
 });
 
 test('a busy search does not disable the button under focus', () => {
@@ -228,7 +228,7 @@ test('a busy search does not disable the button under focus', () => {
   assert.match(weather, /busyFocus/);
   assert.match(weather, /\$\('status'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(weatherPage, /id="status"[^>]*tabindex="-1"/);
-  assert.match(weatherPage, /app\.js\?v=13/);
+  assert.match(weatherPage, /app\.js\?v=14/);
   assert.match(currency, /busyFocus/);
   assert.match(currency, /byId\('result'\)\.focus\(\{preventScroll:true\}\)/);
   assert.match(currencyPage, /id="result"[^>]*tabindex="-1"/);
@@ -340,4 +340,15 @@ test('a same-currency conversion is formatted like any other', () => {
   assert.doesNotMatch(currency, /amount\+' '\+from\+' = '\+amount/);
   assert.match(currency, /same currency; no exchange needed/);
   assert.match(page, /app\.js\?v=10/);
+});
+
+test('a blank city is asked for, not searched for', () => {
+  const weather = fs.readFileSync(path.join(root, 'demos/weather-app/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/weather-app/index.html'), 'utf8');
+  // Two spaces pass the input's minlength, so a blank city was
+  // sent to the geocoding service and came back as "No
+  // matching locations" — a search result for a place nobody
+  // named, instead of asking for the city.
+  assert.match(weather, /Enter a city or town first/);
+  assert.match(page, /app\.js\?v=14/);
 });
