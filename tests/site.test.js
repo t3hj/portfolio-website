@@ -180,7 +180,7 @@ test('game over does not disable Pause under focus', () => {
   // instead of landing on Start / restart.
   assert.match(snake, /document\.activeElement===byId\('pause'\)/);
   assert.match(snake, /byId\('start'\)\.focus\(\{preventScroll:true\}\)/);
-  assert.match(page, /app\.js\?v=6/);
+  assert.match(page, /app\.js\?v=7/);
 });
 
 test('a mistyped address lands on a page with a way back', () => {
@@ -275,7 +275,7 @@ test('snake does not hijack browser shortcuts', () => {
   // Ctrl+P paused the game and swallowed the print shortcut,
   // and Alt+Arrow steered instead of navigating.
   assert.match(snake, /event\.ctrlKey\|\|event\.metaKey\|\|event\.altKey/);
-  assert.match(page, /app\.js\?v=6/);
+  assert.match(page, /app\.js\?v=7/);
 });
 
 test('a conversion too small to represent is not printed as zero', () => {
@@ -298,4 +298,14 @@ test('a minus-zero amount is not negative money', () => {
   // and the same-currency line spelled it "-0 GBP = -0 GBP".
   assert.match(currency, /amount===0\?0:amount/);
   assert.match(page, /app\.js\?v=9/);
+});
+
+test('holding P does not flicker snake pause on and off', () => {
+  const snake = fs.readFileSync(path.join(root, 'demos/SnakeGame/app.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'demos/SnakeGame/index.html'), 'utf8');
+  // Key repeat fired the pause toggle many times a second while
+  // P was held: the game flickered paused/running and where it
+  // landed depended on the exact moment the key came up.
+  assert.match(snake, /event\.key\.toLowerCase\(\)==='p'&&running&&!event\.repeat/);
+  assert.match(page, /app\.js\?v=7/);
 });
